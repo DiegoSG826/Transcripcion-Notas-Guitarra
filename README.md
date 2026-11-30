@@ -70,6 +70,16 @@ También se verificó la instalación de `requirements.txt`, `pip check` no dete
 
 La auditoría comprueba el inventario y los aspectos estructurales implementados por el script; no certifica que las anotaciones sean musicalmente correctas ni que estén alineadas temporalmente con el audio. El modelo entrenado, sus métricas, la inferencia completa y la tablatura generada no deben declararse terminados hasta contar con evidencias de ejecución.
 
+### Demo web local de E08
+
+Desde la raíz del repositorio, con las dependencias de `requirements.txt` instaladas:
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app src/transcripcion_guitarra/web_app.py run --host 127.0.0.1
+```
+
+Abre [http://127.0.0.1:5000/](http://127.0.0.1:5000/) y pulsa **Ver ejemplo**, o selecciona un WAV y pulsa **Transcribir** para comprobar el formulario. La página valida el archivo y presenta una tablatura de ejemplo con descargas TXT, CSV y JSON de ese mismo ejemplo. El resultado se identifica como simulado hasta conectar el servicio de inferencia y el checkpoint de E06.
+
 ## 1. Requisitos
 
 - Windows 10/11.

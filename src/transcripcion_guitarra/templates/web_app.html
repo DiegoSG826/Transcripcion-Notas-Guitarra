@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcripción de guitarra</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='web_app.css') }}">
+  <script src="{{ url_for('static', filename='web_app.js') }}" defer></script>
+</head>
+<body>
+  <main class="pagina">
+    <header class="encabezado">
+      <span class="pua" aria-hidden="true"></span>
+      <h1>Transcripción de guitarra</h1>
+    </header>
+
+    <div class="paneles">
+      <section class="tarjeta audio" aria-labelledby="titulo-audio">
+        <h2 id="titulo-audio">Archivo de audio</h2>
+        <form action="{{ url_for('procesar_wav') }}" method="post" enctype="multipart/form-data" id="carga">
+          <input id="wav" name="wav" type="file" accept=".wav,audio/wav,audio/x-wav" required>
+          <label class="boton selector" for="wav"><span class="icono" aria-hidden="true">↑</span> Seleccionar WAV</label>
+          <div class="archivo" id="archivo" aria-live="polite"{% if not archivo %} hidden{% endif %}>
+            <span class="onda" aria-hidden="true"></span>
+            <span class="nombre" id="nombre-archivo">{{ archivo }}</span>
+            <span class="duracion" id="duracion-archivo">{{ duracion|segundos if duracion is defined }}</span>
+          </div>
+          <button class="boton principal" type="submit" id="transcribir">Transcribir</button>
+        </form>
+
+        {% if error %}
+        <p class="error" role="alert">{{ error }}</p>
+        {% endif %}
+        <p class="estado" id="estado" role="status"{% if tablatura is not defined %} hidden{% endif %}>
+          {% if tablatura is defined %}{{ 'Ejemplo listo' if ejemplo else 'Transcripción lista' }}{% endif %}
+        </p>
+        {% if modo_ejemplo %}
+        {% if not ejemplo %}
+        <a class="ver-ejemplo" href="{{ url_for('inicio', ejemplo=1) }}">Ver ejemplo</a>
+        {% endif %}
+        <p class="ayuda">Modo de ejemplo. La carga valida el WAV y muestra una tablatura de muestra.</p>
+        {% endif %}
+      </section>
+
+      <div class="resultados" id="resultados"{% if tablatura is not defined %} hidden{% endif %}>
+        {% if tablatura is defined %}
+        <section class="tarjeta" aria-labelledby="titulo-tablatura">
+          <header class="cabecera-resultado">
+            <h2 id="titulo-tablatura">Tablatura</h2>
+            {% if ejemplo %}<span class="etiqueta">Resultado de ejemplo</span>{% endif %}
+          </header>
+          <pre class="tablatura" tabindex="0" aria-label="Tablatura de seis cuerdas">{{ tablatura }}</pre>
+          <div class="descargas" role="group" aria-label="Descargar resultados">
+            <strong>Descargar</strong>
+            {% for formato in ('txt', 'csv', 'json') %}
+            <button class="boton descarga" type="button" data-formato="{{ formato }}">
+              <span class="icono" aria-hidden="true">↓</span> {{ formato|upper }}
+            </button>
+            {% endfor %}
+          </div>
+          <script type="application/json" id="descargas">{{ descargas|tojson }}</script>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-eventos">
+          <h2 id="titulo-eventos">Eventos detectados</h2>
+          {% if eventos %}
+          <table>
+            <thead><tr><th scope="col">Inicio</th><th scope="col">Cuerda</th><th scope="col">Traste</th><th scope="col">Nota</th></tr></thead>
+            <tbody>
+              {% for evento in eventos %}
+              <tr>
+                <td>{{ evento.onset_s|segundos }}</td>
+                <td>{{ evento.string_conventional }}</td>
+                <td>{{ evento.fret }}</td>
+                <td>{{ evento.midi_note|nombre_nota }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p class="ayuda">No se detectaron notas en este audio.</p>
+          {% endif %}
+        </section>
+        {% endif %}
+      </div>
+
+      <section class="tarjeta" id="sin-resultado" aria-labelledby="titulo-pendiente"{% if tablatura is defined %} hidden{% endif %}>
+        <h2 id="titulo-pendiente">Tablatura</h2>
+        <p class="tablatura vacia">Selecciona un WAV y pulsa Transcribir para ver el resultado.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
