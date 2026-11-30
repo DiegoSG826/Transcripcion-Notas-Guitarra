@@ -15,3 +15,8 @@ __pycache__/
 # Archivos del sistema/editor.
 .DS_Store
 Thumbs.db
+
+# Documentacion Latex
+docs/reporte_latex/**
+docs/reporte_proyecto/**
+output/**
