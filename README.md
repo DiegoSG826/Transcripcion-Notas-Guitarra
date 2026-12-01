@@ -233,6 +233,18 @@ El orden de implementación sigue las dependencias del Planner:
 
 Las etapas pueden solaparse en fechas, pero el solapamiento no elimina las dependencias ni los criterios de aceptación. No se debe usar el conjunto de prueba para ajustar parámetros.
 
+### E08-T01 · Probar la inferencia por bloques
+
+Desde la raíz del repositorio, con el checkpoint de E06 y las dependencias instaladas, ejecuta:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/probar_inferencia.py "C:\ruta\grabacion.wav"
+```
+
+Un WAV de unos 3,5 segundos permite comprobar el solapamiento y el relleno final en la misma ejecución. El comando informa duración, forma `[T,6,21]`, número de bloques y centros válidos en segundos del WAV original. `--salida outputs/prediccion.npz` permite guardar tiempos, probabilidades, estados crudos y configuración en un NPZ nuevo.
+
+El comando usa [`configs/inferencia_e08.json`](configs/inferencia_e08.json), basada en los parámetros de audio y CQT del script de E06, y `reports/e06_entrenamiento/mejor_crnn.keras`. Puedes indicar otros archivos con `--config` y `--checkpoint`. En el solapamiento, el servicio interpola las probabilidades de centros válidos sobre la rejilla común y promedia los aportes de cada bloque. El relleno queda fuera de la salida. Esta prueba entrega predicciones crudas para E08-T02.
+
 ## 8. Git y archivos que no deben subirse
 
 No se recomienda versionar el entorno virtual, ZIP, audio original, datos procesados voluminosos ni checkpoints grandes. Comprueba que `.gitignore` excluya al menos:
