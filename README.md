@@ -245,6 +245,24 @@ Un WAV de unos 3,5 segundos permite comprobar el solapamiento y el relleno final
 
 El comando usa [`configs/inferencia_e08.json`](configs/inferencia_e08.json), basada en los parámetros de audio y CQT del script de E06, y `reports/e06_entrenamiento/mejor_crnn.keras`. Puedes indicar otros archivos con `--config` y `--checkpoint`. En el solapamiento, el servicio interpola las probabilidades de centros válidos sobre la rejilla común y promedia los aportes de cada bloque. El relleno queda fuera de la salida. Esta prueba entrega predicciones crudas para E08-T02.
 
+### E08-T02 · Suavizar y extraer eventos
+
+El comando aplica la configuración elegida a las probabilidades guardadas en un NPZ de E08-T01.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/probar_eventos.py outputs/prediccion.npz --salida outputs/eventos.json
+```
+
+El filtro promedia las probabilidades en el tiempo dentro de cada tramo válido y elige la clase más probable de cada cuerda. Los frames consecutivos con la misma clase activa se agrupan. Cada evento empieza en el centro de su primer frame y termina en el siguiente cambio de clase, el primer frame excluido o el final del WAV. La clase 0 representa silencio y la clase 1 genera un evento de traste 0. Dos ataques seguidos en la misma cuerda y traste forman un solo evento si los estados no cambian entre ellos.
+
+La ventana se eligió con el F1 micro por frame de las clases activas en las 60 pistas de `validation`. La métrica cuenta las falsas activaciones durante silencio y excluye las posiciones enmascaradas por E02. Una ventana de un frame es la referencia sin suavizado. Para reproducir la selección y consultar los resultados, ejecuta el script de validación y revisa el [reporte](reports/e08_t02/validacion_suavizado.json).
+
+```powershell
+.\.venv\Scripts\python.exe scripts/validar_suavizado.py --salida outputs/validacion_suavizado.json
+```
+
+La ventana de un frame obtuvo el mejor F1 y quedó fijada en [`configs/suavizado_e08.json`](configs/suavizado_e08.json). En el JSON de eventos, `string_index` va de 0 (sexta cuerda) a 5 (primera cuerda).
+
 ## 8. Git y archivos que no deben subirse
 
 No se recomienda versionar el entorno virtual, ZIP, audio original, datos procesados voluminosos ni checkpoints grandes. Comprueba que `.gitignore` excluya al menos:
