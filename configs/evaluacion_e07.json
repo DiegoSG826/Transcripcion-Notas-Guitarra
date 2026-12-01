@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "estado": "evaluada_en_test",
+  "checkpoint": "reports/e06_entrenamiento/mejor_crnn.keras",
+  "checkpoint_sha256": "6E7F13C0362977123F3F25E4B7FD029AD7B97A11EFBC85658387C6921757922F",
+  "epoca_seleccionada_por_validation_loss": 12,
+  "validation_loss": 0.4648005752720827,
+  "particiones": "splits/particiones.json",
+  "particiones_sha256": "81C7DD136613349E3B14E83739C98F34E6E63BF4250445105534924F6D5A3A82",
+  "config_e02": "configs/etiquetas.json",
+  "config_e02_sha256": "579EA24F9EB8CEF17BBA894067944B1F36176879416969BBA047B7CB6F66211D",
+  "preprocesamiento": {
+    "target_sample_rate": 22050,
+    "window_s": 2.0,
+    "hop_s": 1.0,
+    "peak_normalize": true,
+    "peak_target": 0.95,
+    "pad_last": true
+  },
+  "cqt": {
+    "hop_length": 512,
+    "n_bins": 84,
+    "bins_per_octave": 12,
+    "fmin": 32.70319566257483,
+    "center": true
+  },
+  "modelo": {
+    "conv_filters": [32, 64, 128],
+    "lstm_units": 128,
+    "dropout_rate": 0.3,
+    "num_cuerdas": 6,
+    "num_clases": 21
+  },
+  "batch_size": 16,
+  "semilla_entrenamiento": 2026,
+  "mascara": "valid_mask AND label_valid_mask; excluir relleno e intervalos ambiguos",
+  "metricas": [
+    "exactitud_global_micro",
+    "exactitud_por_cuerda",
+    "precision_recall_f1_por_clase_y_cuerda",
+    "macro_f1_por_cuerda",
+    "matriz_confusion_por_cuerda",
+    "soporte_por_clase_y_cuerda",
+    "perdida_entropia_cruzada"
+  ],
+  "suavizado": "ninguno; evaluación frame a frame del CRNN"
+}

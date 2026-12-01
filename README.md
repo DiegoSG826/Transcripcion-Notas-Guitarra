@@ -231,6 +231,8 @@ El orden de implementación sigue las dependencias del Planner:
 7. E07: métricas, matrices de confusión y análisis de errores.
 8. E08: inferencia sobre WAV externo, suavizado, eventos, tablatura ASCII y demo web local.
 
+El protocolo E07, la configuración congelada y el comando para evaluar test están documentados en [docs/evaluacion_e07.md](docs/evaluacion_e07.md). La evaluación de test requiere los WAV locales de GuitarSet; no se deben confundir las métricas de validación con las de prueba.
+
 Las etapas pueden solaparse en fechas, pero el solapamiento no elimina las dependencias ni los criterios de aceptación. No se debe usar el conjunto de prueba para ajustar parámetros.
 
 ## 8. Git y archivos que no deben subirse
