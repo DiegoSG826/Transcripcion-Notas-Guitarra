@@ -263,6 +263,16 @@ La ventana se eligió con el F1 micro por frame de las clases activas en las 60 
 
 La ventana de un frame obtuvo el mejor F1 y quedó fijada en [`configs/suavizado_e08.json`](configs/suavizado_e08.json). En el JSON de eventos, `string_index` va de 0 (sexta cuerda) a 5 (primera cuerda).
 
+### E08-T03 · Generar tablatura y exportar
+
+El comando consume los eventos de E08-T02 y guarda `tablatura.txt`, `eventos.csv` y `eventos.json` en una carpeta nueva.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/generar_tablatura.py outputs/eventos.json --salida outputs/e08_t03/resultado
+```
+
+Las seis líneas se imprimen de aguda a grave (`e`, `B`, `G`, `D`, `A`, `E`). El número marca el traste al inicio de una nota, incluido `0` para una cuerda al aire. `~~` indica que la nota sigue sonando y `--` marca una cuerda sin nota activa. Hay una columna por intervalo entre cambios de notas, de modo que se alinean los ataques simultáneos. Las columnas pueden representar intervalos de distinta duración. Los tiempos exactos en segundos del WAV y la nota MIDI se conservan en CSV y JSON.
+
 ## 8. Git y archivos que no deben subirse
 
 No se recomienda versionar el entorno virtual, ZIP, audio original, datos procesados voluminosos ni checkpoints grandes. Comprueba que `.gitignore` excluya al menos:
