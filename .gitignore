@@ -1,6 +1,7 @@
 # Datos originales y resultados pesados: conservar fuera del historial Git.
 data/raw/**
 data/processed/**
+data/external/**
 models/**
 outputs/**
 *.zip
