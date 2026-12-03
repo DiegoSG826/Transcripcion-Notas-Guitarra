@@ -25,19 +25,17 @@
             <span class="nombre" id="nombre-archivo">{{ archivo }}</span>
             <span class="duracion" id="duracion-archivo">{{ duracion|segundos if duracion is defined }}</span>
           </div>
+          <audio id="reproductor" controls preload="metadata" aria-label="Reproductor del WAV seleccionado" hidden></audio>
+          <p class="error" id="error-reproduccion" role="alert" hidden>El navegador no pudo reproducir este WAV.</p>
           <button class="boton principal" type="submit" id="transcribir">Transcribir</button>
         </form>
 
-        {% if error %}
-        <p class="error" role="alert">{{ error }}</p>
-        {% endif %}
+        <p class="error" id="error-transcripcion" role="alert"{% if not error %} hidden{% endif %}>{{ error }}</p>
         <p class="estado" id="estado" role="status"{% if tablatura is not defined %} hidden{% endif %}>
           {% if tablatura is defined %}{{ 'Ejemplo listo' if ejemplo else 'Transcripción lista' }}{% endif %}
         </p>
         {% if modo_ejemplo %}
-        {% if not ejemplo %}
-        <a class="ver-ejemplo" href="{{ url_for('inicio', ejemplo=1) }}">Ver ejemplo</a>
-        {% endif %}
+        <a class="ver-ejemplo" id="ver-ejemplo" href="{{ url_for('inicio', ejemplo=1) }}"{% if ejemplo %} hidden{% endif %}>Ver ejemplo</a>
         <p class="ayuda">Modo de ejemplo. La carga valida el WAV y muestra una tablatura de muestra.</p>
         {% endif %}
       </section>

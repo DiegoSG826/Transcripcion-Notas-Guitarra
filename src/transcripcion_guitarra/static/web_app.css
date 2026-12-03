@@ -68,7 +68,7 @@ h2 { font-size: clamp(1.25rem, 2vw, 1.75rem); letter-spacing: -0.025em; }
   border-radius: 14px;
 }
 
-.audio form { margin-top: 22px; display: grid; gap: 16px; }
+.audio form { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
 input[type=file] {
   position: absolute;
@@ -105,7 +105,7 @@ input[type=file] {
 .selector { min-height: 52px; border-color: #aead9f; }
 .principal { min-height: 52px; background: var(--verde); color: white; }
 .principal:hover { background: #184638; }
-.principal:disabled { opacity: 0.72; cursor: wait; }
+.principal:disabled, input:disabled + .selector { opacity: 0.72; cursor: wait; }
 .icono { font-size: 1.3em; line-height: 1; }
 
 .archivo {
@@ -129,6 +129,9 @@ input[type=file] {
 
 .nombre { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
 .duracion { color: var(--suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+#reproductor { display: block; width: 100%; min-width: 0; }
+#error-reproduccion { margin: 0; }
 
 .estado { margin: 20px 0 0; display: flex; align-items: center; gap: 9px; color: var(--verde); }
 .estado::before {
