@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "particion": "validation",
+  "track_ids": [
+    "02_BN1-129-Eb_comp",
+    "02_BN1-129-Eb_solo",
+    "02_BN1-147-Gb_comp",
+    "02_BN1-147-Gb_solo",
+    "02_BN2-131-B_comp",
+    "02_BN2-131-B_solo",
+    "02_BN2-166-Ab_comp",
+    "02_BN2-166-Ab_solo",
+    "02_BN3-119-G_comp",
+    "02_BN3-119-G_solo",
+    "02_BN3-154-E_comp",
+    "02_BN3-154-E_solo",
+    "02_Funk1-114-Ab_comp",
+    "02_Funk1-114-Ab_solo",
+    "02_Funk1-97-C_comp",
+    "02_Funk1-97-C_solo",
+    "02_Funk2-108-Eb_comp",
+    "02_Funk2-108-Eb_solo",
+    "02_Funk2-119-G_comp",
+    "02_Funk2-119-G_solo",
+    "02_Funk3-112-C#_comp",
+    "02_Funk3-112-C#_solo",
+    "02_Funk3-98-A_comp",
+    "02_Funk3-98-A_solo",
+    "02_Jazz1-130-D_comp",
+    "02_Jazz1-130-D_solo",
+    "02_Jazz1-200-B_comp",
+    "02_Jazz1-200-B_solo",
+    "02_Jazz2-110-Bb_comp",
+    "02_Jazz2-110-Bb_solo",
+    "02_Jazz2-187-F#_comp",
+    "02_Jazz2-187-F#_solo",
+    "02_Jazz3-137-Eb_comp",
+    "02_Jazz3-137-Eb_solo",
+    "02_Jazz3-150-C_comp",
+    "02_Jazz3-150-C_solo",
+    "02_Rock1-130-A_comp",
+    "02_Rock1-130-A_solo",
+    "02_Rock1-90-C#_comp",
+    "02_Rock1-90-C#_solo",
+    "02_Rock2-142-D_comp",
+    "02_Rock2-142-D_solo",
+    "02_Rock2-85-F_comp",
+    "02_Rock2-85-F_solo",
+    "02_Rock3-117-Bb_comp",
+    "02_Rock3-117-Bb_solo",
+    "02_Rock3-148-C_comp",
+    "02_Rock3-148-C_solo",
+    "02_SS1-100-C#_comp",
+    "02_SS1-100-C#_solo",
+    "02_SS1-68-E_comp",
+    "02_SS1-68-E_solo",
+    "02_SS2-107-Ab_comp",
+    "02_SS2-107-Ab_solo",
+    "02_SS2-88-F_comp",
+    "02_SS2-88-F_solo",
+    "02_SS3-84-Bb_comp",
+    "02_SS3-84-Bb_solo",
+    "02_SS3-98-C_comp",
+    "02_SS3-98-C_solo"
+  ],
+  "posiciones_supervisadas": 472544,
+  "posiciones_excluidas": 16,
+  "metrica_seleccion": "f1_micro_activo por frame y cuerda; empate a favor de la ventana menor",
+  "checkpoint_sha256": "6e7f13c0362977123f3f25e4b7fd029ad7b97a11efbc85658387c6921757922f",
+  "configuracion_inferencia": {
+    "preprocesamiento": {
+      "target_sample_rate": 22050,
+      "peak_normalize": true,
+      "peak_target": 0.95,
+      "window_s": 2.0,
+      "hop_s": 1.0,
+      "pad_last": true
+    },
+    "cqt": {
+      "hop_length": 512,
+      "n_bins": 84,
+      "bins_per_octave": 12,
+      "fmin": 32.70319566257483,
+      "center": true
+    }
+  },
+  "ejecucion_modelo": "tensorflow.function",
+  "fuentes_etiquetas": {
+    "politica": "enmascarar_intervalos_ambiguos_por_cuerda_v1",
+    "normalizacion": {
+      "umbral_advertencia": 0.25,
+      "umbral_ambiguedad": 0.49,
+      "tolerancia_tiempo_s": 0.01
+    },
+    "config_sha256": "9e9dd06f80f8dbd73a9e32f9e1171dd276c56761ac13ea1bf842f1a55633cdf6",
+    "fuentes": {
+      "manifiesto": {
+        "ruta": "reports/e02_t01/e02_t01_manifiesto.json",
+        "sha256": "4b5f762a7c45402f4bf1828bd4ff3c7eecd84f3a700932271e7cdea67c95a1cf"
+      },
+      "eventos": {
+        "ruta": "reports/e02_t02_normalizado/e02_t02_eventos.json",
+        "sha256": "2b69ce3dad4dfab2f9ca9f30b0b1adbed15f075a12359da006f6a20b9fe8f4cf"
+      },
+      "incidencias": {
+        "ruta": "reports/e02_t02_normalizado/e02_t02_incidencias.json",
+        "sha256": "1f17884d6d98d54f310df633bd78d479808849f49344b79650fbf02094d4b37e"
+      },
+      "resumen": {
+        "ruta": "reports/e02_t02_normalizado/e02_t02_resumen.json",
+        "sha256": "18d224f8d08a99b09a2d1ba98ddee7839745f16258ae110385d36ba32004c549"
+      },
+      "particiones": {
+        "ruta": "splits/particiones.json",
+        "sha256": "81c7dd136613349e3b14e83739c98f34e6e63bf4250445105534924f6d5a3a82"
+      }
+    }
+  },
+  "versiones": {
+    "numpy": "2.1.3",
+    "scipy": "1.18.1",
+    "librosa": "1.0.0",
+    "tensorflow": "2.19.1"
+  },
+  "resultados": [
+    {
+      "ventana_frames": 1,
+      "verdaderos_positivos": 81060,
+      "falsos_positivos": 28308,
+      "falsos_negativos": 52147,
+      "precision_micro_activa": 0.7411674347158218,
+      "recall_micro_activo": 0.6085265789335396,
+      "f1_micro_activo": 0.6683293826651551
+    },
+    {
+      "ventana_frames": 3,
+      "verdaderos_positivos": 80574,
+      "falsos_positivos": 27906,
+      "falsos_negativos": 52633,
+      "precision_micro_activa": 0.7427544247787611,
+      "recall_micro_activo": 0.6048781220206145,
+      "f1_micro_activo": 0.6667632102678257
+    },
+    {
+      "ventana_frames": 5,
+      "verdaderos_positivos": 79945,
+      "falsos_positivos": 27530,
+      "falsos_negativos": 53262,
+      "precision_micro_activa": 0.7438474063735753,
+      "recall_micro_activo": 0.6001561479501828,
+      "f1_micro_activo": 0.6643205557540656
+    },
+    {
+      "ventana_frames": 7,
+      "verdaderos_positivos": 79373,
+      "falsos_positivos": 27190,
+      "falsos_negativos": 53834,
+      "precision_micro_activa": 0.7448457719846476,
+      "recall_micro_activo": 0.5958620793201559,
+      "f1_micro_activo": 0.66207615631647
+    },
+    {
+      "ventana_frames": 9,
+      "verdaderos_positivos": 78702,
+      "falsos_positivos": 26921,
+      "falsos_negativos": 54505,
+      "precision_micro_activa": 0.7451218011228615,
+      "recall_micro_activo": 0.5908248065041627,
+      "f1_micro_activo": 0.6590629317924884
+    }
+  ],
+  "configuracion_elegida": {
+    "ventana_frames": 1
+  }
+}

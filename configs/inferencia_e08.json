@@ -1,0 +1,17 @@
+{
+  "preprocesamiento": {
+    "target_sample_rate": 22050,
+    "peak_normalize": true,
+    "peak_target": 0.95,
+    "window_s": 2.0,
+    "hop_s": 1.0,
+    "pad_last": true
+  },
+  "cqt": {
+    "hop_length": 512,
+    "n_bins": 84,
+    "bins_per_octave": 12,
+    "fmin": 32.70319566257483,
+    "center": true
+  }
+}
