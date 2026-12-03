@@ -16,9 +16,77 @@ const formatoDuracion = new Intl.NumberFormat("es-ES", {
   maximumFractionDigits: 3,
 });
 let urlAudio;
+let seguimiento;
+let animacion = 0;
+
+function actualizarCursor() {
+  if (!seguimiento || seguimiento.cursor.hidden) return;
+
+  const { visor, pista, cursor, tiempos } = seguimiento;
+  const cantidadColumnas = tiempos.length - 1;
+  const tiempo = Math.min(reproductor.currentTime, tiempos[cantidadColumnas]);
+  let columna = 0;
+  let derecha = cantidadColumnas;
+  while (derecha - columna > 1) {
+    const mitad = Math.floor((columna + derecha) / 2);
+    if (tiempos[mitad] <= tiempo) columna = mitad;
+    else derecha = mitad;
+  }
+
+  const avance = (tiempo - tiempos[columna]) / (tiempos[columna + 1] - tiempos[columna]);
+  // La cuerda ocupa dos caracteres. Cada celda ocupa dos más un separador, excepto la última.
+  const anchoCelda = columna === cantidadColumnas - 1 ? 2 : 3;
+  const posicion = 2 + columna * 3 + avance * anchoCelda;
+  const anchoLinea = cantidadColumnas * 3 + 2;
+  const x = pista.offsetLeft + posicion * pista.offsetWidth / anchoLinea;
+  const izquierda = visor.scrollLeft;
+  const anchoVisible = visor.clientWidth;
+  cursor.style.transform = `translateX(calc(${posicion}ch - 50%))`;
+  if (x < izquierda || x > izquierda + anchoVisible * 0.85) {
+    visor.scrollLeft = x - anchoVisible * 0.35;
+  }
+}
+
+function animarCursor() {
+  actualizarCursor();
+  animacion = seguimiento && !reproductor.paused && !reproductor.ended
+    ? requestAnimationFrame(animarCursor)
+    : 0;
+}
+
+function mostrarCursor() {
+  if (!seguimiento) return;
+  seguimiento.cursor.hidden = false;
+  if (!animacion) animarCursor();
+}
+
+function detenerCursor() {
+  cancelAnimationFrame(animacion);
+  animacion = 0;
+  actualizarCursor();
+}
+
+function prepararSeguimiento() {
+  const datos = resultados.querySelector("#tiempos-tablatura");
+  if (!datos) return;
+
+  seguimiento = {
+    visor: resultados.querySelector(".visor-tablatura"),
+    pista: resultados.querySelector(".pista-tablatura"),
+    cursor: resultados.querySelector(".cursor-tablatura"),
+    tiempos: JSON.parse(datos.textContent),
+  };
+  if (!reproductor.paused) mostrarCursor();
+}
+
+function limpiarSeguimiento() {
+  seguimiento = undefined;
+  detenerCursor();
+}
 
 entrada.addEventListener("change", () => {
   const archivo = entrada.files[0];
+  limpiarSeguimiento();
   if (urlAudio) URL.revokeObjectURL(urlAudio);
   urlAudio = archivo ? URL.createObjectURL(archivo) : undefined;
   reproductor.hidden = !archivo;
@@ -52,11 +120,18 @@ reproductor.addEventListener("error", () => {
   }
 });
 
+reproductor.addEventListener("play", mostrarCursor);
+reproductor.addEventListener("pause", detenerCursor);
+reproductor.addEventListener("ended", detenerCursor);
+reproductor.addEventListener("seeking", actualizarCursor);
+reproductor.addEventListener("seeked", actualizarCursor);
+
 formulario.addEventListener("submit", async (evento) => {
   evento.preventDefault();
   if (transcribir.disabled) return;
 
   const datos = new FormData(formulario);
+  limpiarSeguimiento();
   entrada.disabled = true;
   transcribir.disabled = true;
   resultados.hidden = true;
@@ -86,6 +161,7 @@ formulario.addEventListener("submit", async (evento) => {
     const duracion = pagina.querySelector("#duracion-archivo").textContent;
     if (duracion) duracionArchivo.textContent = duracion;
     if (verEjemplo) verEjemplo.hidden = pagina.querySelector("#ver-ejemplo").hidden;
+    prepararSeguimiento();
   } catch {
     errorTranscripcion.textContent = "No se pudo completar la transcripción. Inténtalo de nuevo.";
     errorTranscripcion.hidden = false;

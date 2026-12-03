@@ -14,7 +14,7 @@ from werkzeug.utils import secure_filename
 
 from .domain import EventoNota, ResultadoInferencia
 from .inference import CHECKPOINT_CRNN, CONFIG_INFERENCIA, CONFIG_SUAVIZADO, ServicioInferencia
-from .tablature_generator import ExportadorResultados
+from .tablature_generator import ExportadorResultados, GeneradorTablatura
 
 
 TABLATURA_EJEMPLO = """e|----------------0---|
@@ -92,6 +92,7 @@ def create_app(
             archivo=archivo,
             duracion=duracion,
             tablatura=tablatura,
+            tiempos_tablatura=None if ejemplo else GeneradorTablatura.limites_temporales(notas, duracion_s=duracion),
             eventos=exportador.filas_eventos(notas),
             ejemplo=ejemplo,
             modo_ejemplo=transcribir is None,

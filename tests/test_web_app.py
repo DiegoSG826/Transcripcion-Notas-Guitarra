@@ -42,6 +42,7 @@ class TestWebApp(unittest.TestCase):
 
         ejemplo = self.cliente.get("/?ejemplo=1")
         self.assertIn("Resultado de ejemplo", ejemplo.get_data(as_text=True))
+        self.assertNotIn('id="tiempos-tablatura"', ejemplo.get_data(as_text=True))
         archivos = self.descargas(ejemplo)
         self.assertEqual(archivos["txt"]["contenido"], TABLATURA_EJEMPLO + "\n")
         eventos = json.loads(archivos["json"]["contenido"])
@@ -85,9 +86,11 @@ class TestWebApp(unittest.TestCase):
 
         cliente = create_app(transcribir).test_client()
         respuesta = cliente.post("/transcribir", data={"wav": (wav_corto(), "audio.wav")})
+        pagina = respuesta.get_data(as_text=True)
         self.assertEqual(respuesta.status_code, 200)
-        self.assertIn("Transcripción lista", respuesta.get_data(as_text=True))
-        self.assertNotIn("Resultado de ejemplo", respuesta.get_data(as_text=True))
+        self.assertIn("Transcripción lista", pagina)
+        self.assertNotIn("Resultado de ejemplo", pagina)
+        self.assertIn('<script type="application/json" id="tiempos-tablatura">[0.0, 0.1]</script>', pagina)
         self.assertEqual(len(rutas), 1)
         self.assertFalse(rutas[0].exists())
 

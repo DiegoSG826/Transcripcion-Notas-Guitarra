@@ -97,7 +97,7 @@ input[type=file] {
 }
 
 .boton:hover { background: var(--claro); }
-.boton:focus-visible, input:focus-visible + .selector, a:focus-visible, pre:focus-visible {
+.boton:focus-visible, input:focus-visible + .selector, a:focus-visible, .visor-tablatura:focus-visible {
   outline: 3px solid #457968;
   outline-offset: 3px;
 }
@@ -155,15 +155,33 @@ input[type=file] {
 .cabecera-resultado { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; }
 .etiqueta { color: var(--verde); font-size: 0.84rem; font-weight: 650; }
 
-.tablatura {
+.visor-tablatura, .tablatura.vacia {
   margin: 16px 0 0;
   padding: 18px clamp(16px, 2vw, 25px);
-  overflow: auto;
   border-radius: 10px;
   background: var(--panel);
   color: #f7fbf8;
+}
+
+.visor-tablatura {
+  position: relative;
+  overflow: auto;
   font: 600 clamp(1.05rem, 2.1vw, 1.7rem)/1.36 "IBM Plex Mono", Consolas, monospace;
-  tab-size: 4;
+  font-variant-ligatures: none;
+}
+
+.pista-tablatura { position: relative; width: max-content; }
+.pista-tablatura .tablatura { margin: 0; font: inherit; }
+
+.cursor-tablatura {
+  position: absolute;
+  inset-block: -4px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: #87efb7;
+  box-shadow: 0 0 5px #102a22;
+  pointer-events: none;
 }
 
 .tablatura.vacia { font: inherit; color: #e5efe9; padding-block: 28px; }

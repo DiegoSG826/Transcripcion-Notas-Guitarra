@@ -47,7 +47,17 @@
             <h2 id="titulo-tablatura">Tablatura</h2>
             {% if ejemplo %}<span class="etiqueta">Resultado de ejemplo</span>{% endif %}
           </header>
-          <pre class="tablatura" tabindex="0" aria-label="Tablatura de seis cuerdas">{{ tablatura }}</pre>
+          <div class="visor-tablatura" tabindex="0" aria-label="Tablatura de seis cuerdas">
+            <div class="pista-tablatura">
+              <pre class="tablatura">{{ tablatura }}</pre>
+              {% if tiempos_tablatura %}
+              <span class="cursor-tablatura" aria-hidden="true" hidden></span>
+              {% endif %}
+            </div>
+          </div>
+          {% if tiempos_tablatura %}
+          <script type="application/json" id="tiempos-tablatura">{{ tiempos_tablatura|tojson }}</script>
+          {% endif %}
           <div class="descargas" role="group" aria-label="Descargar resultados">
             <strong>Descargar</strong>
             {% for formato in ('txt', 'csv', 'json') %}

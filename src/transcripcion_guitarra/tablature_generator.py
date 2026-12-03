@@ -34,18 +34,25 @@ def _notas_ordenadas(eventos: Sequence[EventoNota]) -> list[EventoNota]:
 class GeneradorTablatura:
     """Dibuja cada intervalo entre cambios de nota en una columna de dos caracteres."""
 
-    def generar(self, eventos: Sequence[EventoNota], *, duracion_s: float) -> str:
+    @staticmethod
+    def limites_temporales(eventos: Sequence[EventoNota], *, duracion_s: float) -> list[float]:
+        """Devuelve el inicio de cada columna y el final del audio."""
         if isinstance(duracion_s, bool) or not isfinite(duracion_s) or duracion_s <= 0:
             raise ValueError("La duración del WAV debe ser positiva y finita.")
 
-        notas = _notas_ordenadas(eventos)
         limites = {0.0, duracion_s}
-        for nota in notas:
+        for nota in eventos:
+            if nota.fret is None:
+                continue
             if nota.offset_s > duracion_s:
                 raise ValueError("Una nota termina después del final del WAV.")
             limites.update((nota.onset_s, nota.offset_s))
+        return sorted(limites)
 
-        columnas = {tiempo: indice for indice, tiempo in enumerate(sorted(limites))}
+    def generar(self, eventos: Sequence[EventoNota], *, duracion_s: float) -> str:
+        notas = _notas_ordenadas(eventos)
+        limites = self.limites_temporales(notas, duracion_s=duracion_s)
+        columnas = {tiempo: indice for indice, tiempo in enumerate(limites)}
         lineas = [["--"] * (len(columnas) - 1) for _ in range(NUM_CUERDAS)]
         for nota in notas:
             inicio, fin = columnas[nota.onset_s], columnas[nota.offset_s]

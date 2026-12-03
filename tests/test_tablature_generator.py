@@ -25,6 +25,10 @@ class TestTablatura(unittest.TestCase):
         ]
         lineas = self.generador.generar(eventos, duracion_s=1.5).splitlines()
 
+        self.assertEqual(
+            self.generador.limites_temporales(eventos, duracion_s=1.5),
+            [0.0, 0.25, 0.75, 1.0, 1.25, 1.5],
+        )
         self.assertEqual([linea[0] for linea in lineas], list("eBGDAE"))
         self.assertEqual(len({len(linea) for linea in lineas}), 1)
         self.assertEqual(lineas[0], "e|" + "-".join(("--", "0-", "~~", "3-", "--")) + "|")
@@ -52,9 +56,10 @@ class TestTablatura(unittest.TestCase):
         ])
 
     def test_audio_silencioso_genera_seis_lineas_y_exportaciones_vacias(self):
-        silencio = [EventoNota("guitarra", 0, 0, 1, None)]
+        silencio = [EventoNota("guitarra", 0, 0.25, 0.75, None)]
         tablatura = self.generador.generar(silencio, duracion_s=1)
         archivos = self.exportador.serializar(tablatura, silencio)
+        self.assertEqual(self.generador.limites_temporales(silencio, duracion_s=1), [0.0, 1])
         self.assertEqual(tablatura.splitlines(), [f"{cuerda}|--|" for cuerda in "eBGDAE"])
         self.assertEqual(json.loads(archivos["json"]), [])
         self.assertEqual(list(csv.DictReader(io.StringIO(archivos["csv"]))), [])
