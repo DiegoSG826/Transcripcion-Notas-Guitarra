@@ -1,4 +1,4 @@
-"""E08-T01: predicción por bloques y unión sobre los tiempos del WAV original."""
+"""Predice por bloques y convierte un WAV en eventos y tablatura."""
 
 from __future__ import annotations
 
@@ -10,16 +10,24 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from .cqt_extraction import CQTExtractor, ConfiguracionCQT
-from .domain import NUM_CLASES_POR_CUERDA, NUM_CUERDAS, ConfiguracionAudio, MetadatosFrame
+from .domain import NUM_CLASES_POR_CUERDA, NUM_CUERDAS, ConfiguracionAudio, MetadatosFrame, ResultadoInferencia
+from .postprocessing import ConfiguracionSuavizado, SuavizadorPredicciones, convertir_estados_en_eventos
 from .preprocessing import (
     AudioPreparado,
     AudioPreprocessor,
     ConfiguracionPreprocesamiento,
     SegmentadorAudio,
 )
+from .tablature_generator import GeneradorTablatura
 
 if TYPE_CHECKING:
     from .model_crnn import CRNNTranscriptor
+
+
+RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
+CONFIG_INFERENCIA = RAIZ_PROYECTO / "configs" / "inferencia_e08.json"
+CONFIG_SUAVIZADO = RAIZ_PROYECTO / "configs" / "suavizado_e08.json"
+CHECKPOINT_CRNN = RAIZ_PROYECTO / "reports" / "e06_entrenamiento" / "mejor_crnn.keras"
 
 
 @dataclass(frozen=True)
@@ -56,7 +64,7 @@ def _interpolar_probabilidades(
 
 
 class ServicioInferencia:
-    """Procesa un WAV con los mismos módulos de audio, CQT y modelo que E06."""
+    """Coordina la predicción, el posprocesamiento y la tablatura de un WAV."""
 
     def __init__(
         self,
@@ -64,22 +72,41 @@ class ServicioInferencia:
         segmentador: SegmentadorAudio,
         extractor: CQTExtractor,
         modelo: CRNNTranscriptor,
+        *,
+        suavizador: SuavizadorPredicciones | None = None,
+        generador: GeneradorTablatura | None = None,
+        config_path: Path | None = None,
+        checkpoint_path: Path | None = None,
     ) -> None:
         self.preprocesador = preprocesador
         self.segmentador = segmentador
         self.extractor = extractor
         self.modelo = modelo
+        self.suavizador = suavizador if suavizador is not None else SuavizadorPredicciones(ConfiguracionSuavizado(1))
+        self.generador = generador if generador is not None else GeneradorTablatura()
+        self.config_path = config_path
+        self.checkpoint_path = checkpoint_path
 
     @classmethod
     def desde_archivos(
         cls, config_path: str | Path, checkpoint_path: str | Path,
+        *, suavizado_path: str | Path | None = None,
     ) -> ServicioInferencia:
-        config = json.loads(Path(config_path).read_text(encoding="utf-8"))
+        ruta_config = Path(config_path)
+        config = json.loads(ruta_config.read_text(encoding="utf-8"))
         try:
             audio = ConfiguracionPreprocesamiento(**config["preprocesamiento"])
             cqt = ConfiguracionCQT(**config["cqt"])
         except (KeyError, TypeError) as exc:
             raise ValueError(f"Configuración de inferencia inválida: {exc}") from exc
+
+        suavizador = None
+        if suavizado_path is not None:
+            parametros = json.loads(Path(suavizado_path).read_text(encoding="utf-8"))
+            try:
+                suavizador = SuavizadorPredicciones(ConfiguracionSuavizado(**parametros))
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"Configuración de suavizado inválida: {exc}") from exc
 
         checkpoint = Path(checkpoint_path)
         if not checkpoint.is_file():
@@ -90,7 +117,26 @@ class ServicioInferencia:
         modelo = CRNNTranscriptor.cargar(checkpoint, ConfiguracionCRNN(n_bins=cqt.n_bins))
         if modelo.modelo.input_shape[-2:] != (cqt.n_bins, 1):
             raise ValueError("La entrada del checkpoint es incompatible con las bandas CQT configuradas.")
-        return cls(AudioPreprocessor(audio), SegmentadorAudio(audio), CQTExtractor(cqt), modelo)
+        return cls(
+            AudioPreprocessor(audio), SegmentadorAudio(audio), CQTExtractor(cqt), modelo,
+            suavizador=suavizador, config_path=ruta_config, checkpoint_path=checkpoint,
+        )
+
+    def transcribir(self, wav_path: str | Path) -> ResultadoInferencia:
+        """Transcribe el WAV completo y mantiene los tiempos del audio original."""
+        prediccion = self.predecir_frames(wav_path)
+        estados = self.suavizador.aplicar(prediccion.probabilidades, prediccion.metadatos.valid_mask)
+        eventos = convertir_estados_en_eventos(
+            estados, prediccion.metadatos,
+            duracion_s=prediccion.duration_s, track_id=prediccion.source_wav.stem,
+        )
+        return ResultadoInferencia(
+            source_wav=prediccion.source_wav,
+            tablatura_ascii=self.generador.generar(eventos, duracion_s=prediccion.duration_s),
+            events=tuple(eventos),
+            config_path=self.config_path,
+            checkpoint_path=self.checkpoint_path,
+        )
 
     def predecir_frames(self, wav_path: str | Path) -> PrediccionFrames:
         """Devuelve un solo frame por instante de la rejilla, sin relleno."""

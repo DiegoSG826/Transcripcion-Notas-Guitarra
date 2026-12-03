@@ -1,0 +1,43 @@
+# E08-T04 · Verificación de la transcripción local
+
+Prueba realizada el 3 de diciembre de 2026 con el checkpoint de E06 `mejor_crnn.keras` (SHA-256 `6e7f13c0362977123f3f25e4b7fd029ad7b97a11efbc85658387c6921757922f`) y las configuraciones de [inferencia](../../configs/inferencia_e08.json) y [suavizado](../../configs/suavizado_e08.json). Los dos WAV se procesaron directamente sin pasar anotaciones JAMS.
+
+## Reproducir la demostración
+
+El WAV externo es [arpeggio, de bender25](https://freesound.org/people/bender25/sounds/692041/), bajo CC0. La muestra de GuitarSet corresponde a la partición de validación. Si usas los mismos nombres y ubicaciones, ejecuta los siguientes comandos desde la raíz del repositorio.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/transcribir_wav.py data/external/692041_15041642-lq.wav --salida outputs/e08_t04/cli_freesound
+.\.venv\Scripts\python.exe scripts/transcribir_wav.py data/raw/guitarset/audio_mono-mic/02_BN1-129-Eb_solo_mic.wav --salida outputs/e08_t04/cli_guitarset
+```
+
+Abre la demo según el [manual](../../docs/manual_e08.md), carga cada WAV y descarga los tres formatos. Puedes comparar las huellas SHA-256 de la tablatura, el CSV y el JSON de la CLI y del navegador con `Get-FileHash`. Los nombres que propone el navegador usan el nombre base del WAV.
+
+## Salida de la CLI
+
+```text
+WAV: data\external\692041_15041642-lq.wav
+Eventos detectados: 23
+Tablatura y eventos guardados en outputs\e08_t04\cli_freesound
+
+WAV: data\raw\guitarset\audio_mono-mic\02_BN1-129-Eb_solo_mic.wav
+Eventos detectados: 57
+Tablatura y eventos guardados en outputs\e08_t04\cli_guitarset
+```
+
+## Resultado en el navegador
+
+Se usó Microsoft Edge para cargar cada archivo por el formulario y pulsar los tres botones de descarga. Las dos transcripciones reales coincidieron byte a byte con la CLI en TXT, CSV y JSON. También coincidieron con los resultados obtenidos previamente mediante los tres comandos de E08-T01 a T03.
+
+| Entrada | Duración aproximada | Eventos detectados | Comprobación |
+|---|---:|---:|---|
+| Freesound | 3,258 s | 23 | Web y CLI idénticas, incluido el bloque final incompleto |
+| GuitarSet | 22,324 s | 57 | Web y CLI idénticas, incluido el bloque final incompleto |
+| Silencio, 5513 muestras a 22 050 Hz | 0,250 s | 0 | Tablatura de seis cuerdas en silencio y exportaciones sin eventos |
+| Tono sintético, 7056 muestras a 22 050 Hz | 0,320 s | 0 | Procesamiento y descarga correctos con audio más corto que un bloque |
+
+Los eventos descargados conservaron los límites del WAV. El cliente de pruebas de Flask también procesó un WAV silencioso de una sola muestra y devolvió seis líneas en silencio.
+
+![Demo local tras transcribir el WAV de Freesound](demo_web_freesound.png)
+
+Las 87 pruebas de `python -m unittest discover -s tests` pasaron. La CLI rechazó una segunda ejecución con la misma carpeta de salida y conservó los tres archivos originales.

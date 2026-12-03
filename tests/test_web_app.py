@@ -6,10 +6,12 @@ import sys
 import unittest
 import wave
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from transcripcion_guitarra.domain import EventoNota, ResultadoInferencia
+from transcripcion_guitarra.tablature_generator import ExportadorResultados
 from transcripcion_guitarra.web_app import TABLATURA_EJEMPLO, create_app
 
 
@@ -24,7 +26,7 @@ def wav_corto():
 
 class TestWebApp(unittest.TestCase):
     def setUp(self):
-        self.cliente = create_app().test_client()
+        self.cliente = create_app(modo_ejemplo=True).test_client()
 
     def descargas(self, respuesta):
         pagina = respuesta.get_data(as_text=True)
@@ -98,11 +100,34 @@ class TestWebApp(unittest.TestCase):
         }])
 
     def test_muestra_error_sin_descargas_si_falta_el_checkpoint(self):
-        def transcribir(_ruta):
-            raise FileNotFoundError("modelo.keras")
-
-        cliente = create_app(transcribir).test_client()
+        cliente = create_app(checkpoint_path="no-existe.keras").test_client()
         respuesta = cliente.post("/transcribir", data={"wav": (wav_corto(), "audio.wav")})
         self.assertEqual(respuesta.status_code, 503)
         self.assertIn("Falta el checkpoint", respuesta.get_data(as_text=True))
         self.assertNotIn('id="descargas"', respuesta.get_data(as_text=True))
+
+    def test_modo_real_carga_una_vez_y_reutiliza_el_exportador(self):
+        tablatura = "e|-0-|"
+        eventos = (EventoNota("audio", 5, 0.0, 0.1, 0),)
+        servicio = Mock()
+        servicio.transcribir.return_value = ResultadoInferencia(
+            Path("audio.wav"), tablatura, eventos, Path("config.json"), Path("modelo.keras"),
+        )
+        with patch(
+            "transcripcion_guitarra.web_app.ServicioInferencia.desde_archivos", return_value=servicio,
+        ) as cargar:
+            cliente = create_app(
+                config_path="config.json", checkpoint_path="modelo.keras", suavizado_path="suavizado.json",
+            ).test_client()
+            self.assertNotIn("Modo de ejemplo", cliente.get("/").get_data(as_text=True))
+            cargar.assert_not_called()
+            for nombre in ("audio.wav", "otro.wav"):
+                respuesta = cliente.post("/transcribir", data={"wav": (wav_corto(), nombre)})
+                self.assertEqual(respuesta.status_code, 200)
+                archivos = self.descargas(respuesta)
+                self.assertEqual(
+                    {formato: archivo["contenido"] for formato, archivo in archivos.items()},
+                    ExportadorResultados().serializar(tablatura, eventos),
+                )
+        cargar.assert_called_once_with("config.json", "modelo.keras", suavizado_path="suavizado.json")
+        self.assertEqual(servicio.transcribir.call_count, 2)

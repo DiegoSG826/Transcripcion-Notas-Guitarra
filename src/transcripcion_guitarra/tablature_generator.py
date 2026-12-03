@@ -8,6 +8,8 @@ import json
 from collections.abc import Sequence
 from math import isfinite
 from numbers import Integral
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .domain import MIDI_CUERDAS_ABIERTAS, NUM_CUERDAS, EventoNota
 
@@ -85,3 +87,19 @@ class ExportadorResultados:
             "csv": csv_eventos.getvalue(),
             "json": json.dumps(filas, indent=2, allow_nan=False) + "\n",
         }
+
+    def guardar(self, tablatura_ascii: str, eventos: Sequence[EventoNota], destino: Path) -> None:
+        """Publica los tres archivos juntos en una carpeta nueva."""
+        destino = destino.absolute()
+        if destino.exists() or destino.is_symlink():
+            raise FileExistsError(f"La salida ya existe. Indica otra carpeta: {destino}")
+
+        archivos = self.serializar(tablatura_ascii, eventos)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".e08_", dir=destino.parent) as temporal:
+            paquete = Path(temporal) / "resultado"
+            paquete.mkdir()
+            for formato, texto in archivos.items():
+                nombre = "tablatura" if formato == "txt" else "eventos"
+                (paquete / f"{nombre}.{formato}").write_text(texto, encoding="utf-8", newline="\n")
+            paquete.rename(destino)

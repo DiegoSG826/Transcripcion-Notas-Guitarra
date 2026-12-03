@@ -80,6 +80,22 @@ class TestServicioInferencia(unittest.TestCase):
         self.assertEqual(resultado.probabilidades.shape, (1, 6, 21))
         np.testing.assert_array_equal(resultado.estados, 0)
 
+    def test_transcribe_eventos_y_tablatura_hasta_el_final_real(self):
+        sf.write(self.wav, np.ones(16) * 0.25, 10)
+        resultado = self.servicio([
+            ([0, 0, 0, 0], 4),
+            ([0.2, 0.5, 0.8, 1.0], 4),
+            ([1, 1, 0, 0], 2),
+        ]).transcribir(self.wav)
+
+        self.assertEqual(resultado.source_wav, self.wav)
+        self.assertEqual([evento.string_index for evento in resultado.events], list(range(6)))
+        for evento in resultado.events:
+            self.assertEqual(evento.fret, 0)
+            self.assertEqual(evento.onset_s, 1.2)
+            self.assertEqual(evento.offset_s, 1.6)
+        self.assertEqual(resultado.tablatura_ascii.splitlines(), [f"{c}|---0-|" for c in "eBGDAE"])
+
     def test_rechaza_wav_sin_muestras(self):
         sf.write(self.wav, np.zeros(0), 10)
         with self.assertRaisesRegex(ValueError, "no contiene muestras"):

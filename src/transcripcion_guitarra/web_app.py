@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-import csv
-import io
-import json
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Lock
 
 import soundfile as sf
 from flask import Flask, render_template, request
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 
-from .domain import MIDI_CUERDAS_ABIERTAS, NUM_CUERDAS, EventoNota, ResultadoInferencia
+from .domain import EventoNota, ResultadoInferencia
+from .inference import CHECKPOINT_CRNN, CONFIG_INFERENCIA, CONFIG_SUAVIZADO, ServicioInferencia
+from .tablature_generator import ExportadorResultados
 
 
 TABLATURA_EJEMPLO = """e|----------------0---|
@@ -31,10 +31,8 @@ EVENTOS_EJEMPLO = tuple(
     )
 )
 
-CAMPOS_EVENTO = (
-    "string_index", "string_conventional", "fret", "midi_note", "onset_s", "offset_s",
-)
 NOMBRES_NOTAS = ("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B")
+TIPOS_DESCARGA = {"txt": "text/plain", "csv": "text/csv", "json": "application/json"}
 
 
 def _segundos(valor: float) -> str:
@@ -46,11 +44,34 @@ def _nombre_nota(midi: int) -> str:
     return f"{NOMBRES_NOTAS[midi % 12]}{midi // 12 - 1}"
 
 
-def create_app(transcribir: Callable[[Path], ResultadoInferencia] | None = None) -> Flask:
-    """Recibe el método de inferencia compartido con la CLI cuando esté disponible."""
+def create_app(
+    transcribir: Callable[[Path], ResultadoInferencia] | None = None,
+    *,
+    modo_ejemplo: bool = False,
+    config_path: str | Path = CONFIG_INFERENCIA,
+    checkpoint_path: str | Path = CHECKPOINT_CRNN,
+    suavizado_path: str | Path = CONFIG_SUAVIZADO,
+) -> Flask:
+    """Carga el servicio real en la primera solicitud válida y reutiliza el modelo."""
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024
     app.jinja_env.filters.update(segundos=_segundos, nombre_nota=_nombre_nota)
+    exportador = ExportadorResultados()
+
+    if transcribir is None and not modo_ejemplo:
+        servicio: ServicioInferencia | None = None
+        bloqueo = Lock()
+
+        def transcribir_modelo(wav: Path) -> ResultadoInferencia:
+            nonlocal servicio
+            with bloqueo:
+                if servicio is None:
+                    servicio = ServicioInferencia.desde_archivos(
+                        config_path, checkpoint_path, suavizado_path=suavizado_path,
+                    )
+            return servicio.transcribir(wav)
+
+        transcribir = transcribir_modelo
 
     def mostrar_error(mensaje: str, codigo: int):
         return render_template("web_app.html", error=mensaje, modo_ejemplo=transcribir is None), codigo
@@ -63,41 +84,20 @@ def create_app(transcribir: Callable[[Path], ResultadoInferencia] | None = None)
         *,
         ejemplo: bool,
     ):
-        eventos = [
-            {
-                "string_index": nota.string_index,
-                "string_conventional": NUM_CUERDAS - nota.string_index,
-                "fret": nota.fret,
-                "midi_note": MIDI_CUERDAS_ABIERTAS[nota.string_index] + nota.fret,
-                "onset_s": nota.onset_s,
-                "offset_s": nota.offset_s,
-            }
-            for nota in notas
-            if nota.fret is not None
-        ]
-
-        csv_eventos = io.StringIO(newline="")
-        escritor = csv.DictWriter(csv_eventos, fieldnames=CAMPOS_EVENTO)
-        escritor.writeheader()
-        escritor.writerows(eventos)
         nombre = "arpegio-ejemplo" if ejemplo else secure_filename(Path(archivo).stem) or "transcripcion"
+        archivos = exportador.serializar(tablatura, notas)
 
         return render_template(
             "web_app.html",
             archivo=archivo,
             duracion=duracion,
             tablatura=tablatura,
-            eventos=eventos,
+            eventos=exportador.filas_eventos(notas),
             ejemplo=ejemplo,
             modo_ejemplo=transcribir is None,
             descargas={
-                "txt": dict(nombre=f"{nombre}.txt", contenido=tablatura + "\n", tipo="text/plain"),
-                "csv": dict(nombre=f"{nombre}.csv", contenido=csv_eventos.getvalue(), tipo="text/csv"),
-                "json": dict(
-                    nombre=f"{nombre}.json",
-                    contenido=json.dumps(eventos, indent=2) + "\n",
-                    tipo="application/json",
-                ),
+                formato: dict(nombre=f"{nombre}.{formato}", contenido=texto, tipo=TIPOS_DESCARGA[formato])
+                for formato, texto in archivos.items()
             },
         )
 

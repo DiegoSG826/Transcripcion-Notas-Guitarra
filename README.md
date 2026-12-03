@@ -78,7 +78,15 @@ Desde la raíz del repositorio, con las dependencias de `requirements.txt` insta
 .\.venv\Scripts\python.exe -m flask --app src/transcripcion_guitarra/web_app.py run --host 127.0.0.1
 ```
 
-Abre [http://127.0.0.1:5000/](http://127.0.0.1:5000/) y pulsa **Ver ejemplo**, o selecciona un WAV y pulsa **Transcribir** para comprobar el formulario. La página valida el archivo y presenta una tablatura de ejemplo con descargas TXT, CSV y JSON de ese mismo ejemplo. El resultado se identifica como simulado hasta conectar el servicio de inferencia y el checkpoint de E06.
+Abre [http://127.0.0.1:5000/](http://127.0.0.1:5000/), selecciona un WAV y pulsa **Transcribir**. La aplicación carga el checkpoint de E06 y muestra la tablatura y los eventos detectados en ese audio, con descargas TXT, CSV y JSON.
+
+Para obtener los mismos archivos desde la terminal:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/transcribir_wav.py ruta/al/audio.wav --salida outputs/mi_transcripcion
+```
+
+El [manual de E08](docs/manual_e08.md) documenta los dos modos de uso, los formatos y la demostración reproducible.
 
 ## 1. Requisitos
 

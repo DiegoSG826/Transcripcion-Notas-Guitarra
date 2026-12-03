@@ -73,5 +73,5 @@ class ResultadoInferencia:
     source_wav: Path
     tablatura_ascii: str
     events: Sequence[EventoNota]
-    config_path: Path
-    checkpoint_path: Path
+    config_path: Path | None
+    checkpoint_path: Path | None
