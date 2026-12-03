@@ -20,8 +20,8 @@ Prepara una grabación WAV de guitarra en afinación estándar. El servicio remu
 
 1. Abre [la demo local](http://127.0.0.1:5000/) y pulsa **Seleccionar WAV**. La página acepta un archivo por carga y limita la solicitud a 64 MiB.
 2. Usa la barra del panel **Archivo de audio** para escuchar el WAV. Puedes reproducir, pausar y saltar a otro punto de la grabación.
-3. Pulsa **Transcribir** y revisa la tablatura y los eventos. La primera transcripción incluye la lectura del modelo.
-4. Pulsa **Reproducir** con la tablatura visible. La línea verde indica la posición del audio y desplaza la tablatura cuando llega cerca del borde. Al pausar, la línea se detiene. Si adelantas o retrocedes en el reproductor, la línea se mueve al punto elegido.
+3. Pulsa **Transcribir** y revisa la tablatura, el pentagrama que aparece debajo y la tabla de eventos. La primera transcripción incluye la lectura del modelo.
+4. Pulsa **Reproducir**. Una línea verde sigue la posición del audio en ambas vistas y cada panel se desplaza horizontalmente para mantenerla a la vista. Las notas activas de la transcripción se resaltan en el pentagrama. Al pausar, ambas líneas se detienen. Si adelantas o retrocedes, ambas se mueven al punto elegido.
 5. Pulsa **TXT**, **CSV** o **JSON**. Los tres botones descargan archivos de la transcripción que estás viendo.
 
 Si aparece un error de lectura, selecciona un WAV válido con al menos una muestra. Si falta el modelo o una configuración, comprueba las tres rutas indicadas en la preparación. Detén el servidor con `Ctrl+C`.
@@ -37,6 +37,7 @@ El comando crea la carpeta de salida y escribe `tablatura.txt`, `eventos.csv` y 
 ## Interpretar las salidas
 
 - La tablatura empieza con la primera cuerda (`e`, la más aguda) y termina con la sexta (`E`, la más grave). Un `0` indica cuerda al aire, `~~` prolongación de una nota y `--` silencio. Cada columna corresponde a un intervalo entre cambios de nota, con duración variable.
+- El pentagrama usa la clave de sol para guitarra y coloca las alturas una octava por encima de su sonido. La cabeza marca el inicio de la nota y la línea horizontal indica su duración en segundos. Las notas simultáneas comparten la posición horizontal. Esta vista temporal no estima el tempo, el compás ni las figuras rítmicas. [Convención de escritura para guitarra](https://lilypond.org/doc/v2.25/Documentation/notation/common-notation-for-fretted-strings)
 - El CSV y el JSON entregan el índice interno de cuerda (`string_index`, de 0 a 5, grave a aguda), el número convencional de cuerda (`string_conventional`, de 1 a 6), el traste, la nota MIDI y los tiempos de inicio y final en segundos.
 - El modelo puede omitir notas cortas o estimar otra cuerda que produce la misma altura. Dos ataques consecutivos en el mismo traste pueden quedar como un solo evento si el estado estimado se mantiene. La salida de un WAV externo sin anotaciones sirve como demostración cualitativa.
 

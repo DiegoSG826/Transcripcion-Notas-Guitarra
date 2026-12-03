@@ -17,6 +17,8 @@ const formatoDuracion = new Intl.NumberFormat("es-ES", {
 });
 let urlAudio;
 let seguimiento;
+let pentagrama;
+let archivosResultado;
 let animacion = 0;
 
 function actualizarCursor() {
@@ -48,10 +50,16 @@ function actualizarCursor() {
 }
 
 function animarCursor() {
-  actualizarCursor();
+  actualizarReproduccion();
   animacion = seguimiento && !reproductor.paused && !reproductor.ended
     ? requestAnimationFrame(animarCursor)
     : 0;
+}
+
+function actualizarReproduccion() {
+  if (!seguimiento || seguimiento.cursor.hidden) return;
+  actualizarCursor();
+  pentagrama?.mostrarTiempo(reproductor.currentTime);
 }
 
 function mostrarCursor() {
@@ -63,10 +71,17 @@ function mostrarCursor() {
 function detenerCursor() {
   cancelAnimationFrame(animacion);
   animacion = 0;
-  actualizarCursor();
+  actualizarReproduccion();
 }
 
 function prepararSeguimiento() {
+  const descargas = resultados.querySelector("#descargas");
+  if (!descargas) return;
+  archivosResultado = JSON.parse(descargas.textContent);
+  pentagrama = new Pentagrama(
+    resultados.querySelector("#visor-pentagrama"), JSON.parse(archivosResultado.json.contenido),
+  );
+
   const datos = resultados.querySelector("#tiempos-tablatura");
   if (!datos) return;
 
@@ -81,6 +96,9 @@ function prepararSeguimiento() {
 
 function limpiarSeguimiento() {
   seguimiento = undefined;
+  archivosResultado = undefined;
+  pentagrama?.cerrar();
+  pentagrama = undefined;
   detenerCursor();
 }
 
@@ -123,8 +141,8 @@ reproductor.addEventListener("error", () => {
 reproductor.addEventListener("play", mostrarCursor);
 reproductor.addEventListener("pause", detenerCursor);
 reproductor.addEventListener("ended", detenerCursor);
-reproductor.addEventListener("seeking", actualizarCursor);
-reproductor.addEventListener("seeked", actualizarCursor);
+reproductor.addEventListener("seeking", actualizarReproduccion);
+reproductor.addEventListener("seeked", actualizarReproduccion);
 
 formulario.addEventListener("submit", async (evento) => {
   evento.preventDefault();
@@ -177,8 +195,7 @@ resultados.addEventListener("click", (evento) => {
   const boton = evento.target.closest("button[data-formato]");
   if (!boton) return;
 
-  const archivos = JSON.parse(resultados.querySelector("#descargas").textContent);
-  const archivo = archivos[boton.dataset.formato];
+  const archivo = archivosResultado[boton.dataset.formato];
   const blob = new Blob([archivo.contenido], { type: `${archivo.tipo};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement("a");
@@ -189,3 +206,5 @@ resultados.addEventListener("click", (evento) => {
   enlace.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+
+prepararSeguimiento();

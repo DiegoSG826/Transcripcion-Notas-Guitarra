@@ -81,6 +81,8 @@ Cada integrante es responsable de dos etapas completas. Los revisores son parte 
 **Entregables:** `inference.py`, `tablature_generator.py`, `web_app.py`, clases de servicio/suavizado/tablatura/exportación, salida ASCII, eventos CSV/JSON y manual.
 **Aceptación:** WAV externo procesado sin JAMS; seis líneas en orden correcto; silencio distinguido de traste 0; la demo local permite cargar un WAV, consultar la tablatura y descargar los archivos de esa misma ejecución.
 
+**Ampliación de la demo:** el reproductor sigue la tablatura y un pentagrama temporal construido con los eventos de la misma transcripción. El [manual](manual_e08.md) describe su uso.
+
 ## 5. Dependencias críticas
 
 - **E01** establece alcance, entorno y contratos de módulos.

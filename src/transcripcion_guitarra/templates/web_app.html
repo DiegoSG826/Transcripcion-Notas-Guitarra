@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transcripción de guitarra</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='web_app.css') }}">
+  <script src="{{ url_for('static', filename='pentagrama.js') }}" defer></script>
   <script src="{{ url_for('static', filename='web_app.js') }}" defer></script>
 </head>
 <body>
@@ -67,6 +68,20 @@
             {% endfor %}
           </div>
           <script type="application/json" id="descargas">{{ descargas|tojson }}</script>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-pentagrama">
+          <h2 id="titulo-pentagrama">Pentagrama</h2>
+          <p class="descripcion-pentagrama" id="descripcion-pentagrama">Clave de sol para guitarra · Tiempo en segundos</p>
+          <div class="visor-pentagrama" id="visor-pentagrama" tabindex="0"
+               aria-labelledby="titulo-pentagrama" aria-describedby="descripcion-pentagrama"
+               data-duracion="{{ duracion }}">
+            <div class="pista-pentagrama">
+              <canvas role="img" aria-label="Alturas y duraciones de las notas en el pentagrama">
+                Consulta las alturas y los tiempos en la tabla de eventos detectados.
+              </canvas>
+            </div>
+          </div>
         </section>
 
         <section class="tarjeta" aria-labelledby="titulo-eventos">

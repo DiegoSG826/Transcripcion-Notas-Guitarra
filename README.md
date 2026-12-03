@@ -16,7 +16,7 @@
 
 El proyecto busca procesar una grabación WAV de guitarra, estimar notas a lo largo del tiempo y producir una tablatura ASCII básica. La propuesta técnica emplea el conjunto GuitarSet, preprocesamiento de audio, una representación CQT y un modelo CNN/CRNN. El código se organiza con programación orientada a objetos, separando entidades de dominio, servicios de aplicación, infraestructura y presentación.
 
-El alcance inicial se limita a WAV, notas y tablatura ASCII, con eventos exportables a CSV/JSON y una demo web local para cargar un WAV, ver la tablatura y descargar los resultados. Las funcionalidades y resultados se considerarán completos únicamente después de implementarlos y verificarlos.
+El sistema procesa WAV de guitarra y produce tablatura ASCII y eventos exportables a CSV/JSON. La demo web local muestra la tablatura y un pentagrama sincronizados con la reproducción del audio.
 
 ## Fuente de planificación
 
@@ -78,7 +78,7 @@ Desde la raíz del repositorio, con las dependencias de `requirements.txt` insta
 .\.venv\Scripts\python.exe -m flask --app src/transcripcion_guitarra/web_app.py run --host 127.0.0.1
 ```
 
-Abre [http://127.0.0.1:5000/](http://127.0.0.1:5000/), selecciona un WAV y pulsa **Transcribir**. La aplicación carga el checkpoint de E06 y muestra la tablatura y los eventos detectados en ese audio, con descargas TXT, CSV y JSON.
+Abre [http://127.0.0.1:5000/](http://127.0.0.1:5000/), selecciona un WAV y pulsa **Transcribir**. La aplicación carga el checkpoint de E06 y muestra la tablatura, el pentagrama y los eventos detectados en ese audio. Pulsa **Reproducir** para seguir ambas vistas. El pentagrama usa los tiempos en segundos y las descargas se ofrecen en TXT, CSV y JSON.
 
 Para obtener los mismos archivos desde la terminal:
 

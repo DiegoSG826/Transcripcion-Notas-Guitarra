@@ -41,3 +41,17 @@ Los eventos descargados conservaron los límites del WAV. El cliente de pruebas 
 ![Demo local tras transcribir el WAV de Freesound](demo_web_freesound.png)
 
 Las 87 pruebas de `python -m unittest discover -s tests` pasaron. La CLI rechazó una segunda ejecución con la misma carpeta de salida y conservó los tres archivos originales.
+
+## Pentagrama sincronizado
+
+La vista situada debajo de la tablatura usa las alturas MIDI y los tiempos del JSON de la misma ejecución. La captura muestra ambos cursores durante una pausa a 1,31 s del WAV de Freesound.
+
+![Pentagrama y tablatura sincronizados con el WAV de Freesound](demo_web_pentagrama.png)
+
+| Entrada | Verificación en Edge |
+|---|---|
+| Freesound | 23 eventos. Ambas marcas se mueven al reproducir o buscar y se conservan al pausar. En móvil, el pentagrama se desplaza y mantiene la clave visible. TXT, CSV y JSON coinciden con la CLI. |
+| GuitarSet | 57 eventos. Ambos paneles se desplazan y los cursores llegan al final del WAV. |
+| Silencio | El pentagrama se muestra sin cabezas de nota. |
+
+Las 87 pruebas del repositorio también pasaron con esta ampliación.

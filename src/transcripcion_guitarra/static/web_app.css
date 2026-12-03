@@ -97,7 +97,8 @@ input[type=file] {
 }
 
 .boton:hover { background: var(--claro); }
-.boton:focus-visible, input:focus-visible + .selector, a:focus-visible, .visor-tablatura:focus-visible {
+.boton:focus-visible, input:focus-visible + .selector, a:focus-visible,
+.visor-tablatura:focus-visible, .visor-pentagrama:focus-visible {
   outline: 3px solid #457968;
   outline-offset: 3px;
 }
@@ -183,6 +184,10 @@ input[type=file] {
   box-shadow: 0 0 5px #102a22;
   pointer-events: none;
 }
+
+.descripcion-pentagrama { margin: 8px 0 14px; color: var(--suave); font-size: 0.875rem; }
+.visor-pentagrama { overflow: auto; border: 1px solid var(--linea); border-radius: 10px; background: #f5f7f2; }
+.pista-pentagrama canvas { display: block; position: sticky; left: 0; }
 
 .tablatura.vacia { font: inherit; color: #e5efe9; padding-block: 28px; }
 .descargas { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 16px; }

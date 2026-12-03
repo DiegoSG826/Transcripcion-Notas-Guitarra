@@ -47,7 +47,7 @@ Las constantes del dominio mantienen seis cuerdas, 21 clases por cuerda, clase 0
 | E06 | `Entrenador`, `ExperimentTracker`, `CheckpointRepository` | Entrenar, registrar experimentos y persistir checkpoints. |
 | E07 | `Evaluador`, `MetricasPorCuerda`, `ReporteEvaluacion` | Calcular métricas y exportar resultados sin incluir relleno. |
 | E08 | `ServicioInferencia`, `SuavizadorPredicciones`, `GeneradorTablatura`, `ExportadorResultados` | Convertir un WAV en estados, eventos y tablatura. |
-| Demo local | `ControladorWeb` o adaptador equivalente | Recibir una carga local y mostrar o descargar un `ResultadoInferencia`. |
+| Demo local | Flask y la vista `Pentagrama` | Recibir un WAV y presentar un `ResultadoInferencia` como tablatura, pentagrama y descargas. |
 
 Las clases de cada etapa se implementan en módulos de `src/transcripcion_guitarra/`. Los scripts en `scripts/` solo crean objetos, reciben argumentos y muestran resultados.
 
@@ -75,4 +75,4 @@ ServicioInferencia.transcribir(wav)
   -> ResultadoInferencia
 ```
 
-La CLI y la demo local usan `ExportadorResultados` para generar los mismos formatos de salida.
+La CLI y la demo local usan `ExportadorResultados` para generar los mismos formatos de salida. En el navegador, `pentagrama.js` lee las alturas MIDI y los tiempos del JSON de esa ejecución. El reproductor proporciona un solo reloj a la tablatura y al pentagrama.
