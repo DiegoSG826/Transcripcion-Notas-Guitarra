@@ -19,6 +19,15 @@ class Pentagrama {
     this.pista = visor.querySelector(".pista-pentagrama");
     this.canvas = visor.querySelector("canvas");
     this.ctx = this.canvas.getContext("2d");
+    const estilos = getComputedStyle(visor);
+    this.colores = {
+      lineas: estilos.getPropertyValue("--lineas-pentagrama").trim(),
+      principal: estilos.getPropertyValue("--primary").trim(),
+      nota: estilos.getPropertyValue("--nota-pentagrama").trim(),
+      secundario: estilos.getPropertyValue("--text-muted").trim(),
+      cursor: estilos.getPropertyValue("--accent").trim(),
+    };
+    this.fuenteNumeros = estilos.getPropertyValue("--font-mono").trim();
     this.duracion = Number(visor.dataset.duracion);
     this.eventos = eventos.map(({ midi_note, onset_s, offset_s }) => ({
       inicio: onset_s,
@@ -82,16 +91,16 @@ class Pentagrama {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.ancho, ALTO_PENTAGRAMA);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#9baba3";
+    ctx.strokeStyle = this.colores.lineas;
     for (let linea = 0; linea < 5; linea++) {
       const y = LINEA_INFERIOR - linea * ESPACIO_PENTAGRAMA;
       this.trazar(14, y, this.ancho - 14, y);
     }
 
-    ctx.fillStyle = "#193e32";
+    ctx.fillStyle = this.colores.nota;
     ctx.font = "55px 'Segoe UI Symbol', 'Noto Music', 'Apple Symbols', serif";
     ctx.fillText("𝄞", 14, LINEA_INFERIOR - 2);
-    ctx.font = "600 11px system-ui";
+    ctx.font = `600 11px ${this.fuenteNumeros}`;
     ctx.fillText("8", 25, LINEA_INFERIOR + 25);
 
     const bordePista = ORIGEN_TIEMPO - 20;
@@ -104,7 +113,7 @@ class Pentagrama {
     this.dibujarEscala(Math.max(0, inicio), Math.min(this.duracion, fin));
     if (this.tiempo !== null) {
       const x = this.xEnPantalla(this.tiempo);
-      ctx.strokeStyle = "#23835f";
+      ctx.strokeStyle = this.colores.cursor;
       ctx.lineWidth = 2;
       this.trazar(x, 12, x, 191);
     }
@@ -117,10 +126,10 @@ class Pentagrama {
 
   dibujarEscala(inicio, fin) {
     const ctx = this.ctx;
-    ctx.strokeStyle = "#b4beb7";
+    ctx.strokeStyle = this.colores.lineas;
     ctx.lineWidth = 1;
-    ctx.fillStyle = "#44534b";
-    ctx.font = "12px system-ui";
+    ctx.fillStyle = this.colores.secundario;
+    ctx.font = `12px ${this.fuenteNumeros}`;
     for (let segundo = Math.ceil(inicio * 2) / 2; segundo <= fin; segundo += 0.5) {
       const x = this.xEnPantalla(segundo);
       this.trazar(x, 194, x, 199);
@@ -134,11 +143,11 @@ class Pentagrama {
     const y = LINEA_INFERIOR - nota.altura * ESPACIO_PENTAGRAMA / 2;
     const activa = this.tiempo !== null && nota.inicio <= this.tiempo && this.tiempo < nota.fin;
     ctx.lineWidth = 2;
-    ctx.strokeStyle = activa ? "#23835f" : "#9caf9f";
+    ctx.strokeStyle = activa ? this.colores.principal : this.colores.secundario;
     this.trazar(x, y, this.xEnPantalla(nota.fin), y);
 
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#44534b";
+    ctx.strokeStyle = this.colores.secundario;
     for (let grado = -2; grado >= nota.altura; grado -= 2) {
       const auxiliar = LINEA_INFERIOR - grado * ESPACIO_PENTAGRAMA / 2;
       this.trazar(x - 9, auxiliar, x + 9, auxiliar);
@@ -148,7 +157,7 @@ class Pentagrama {
       this.trazar(x - 9, auxiliar, x + 9, auxiliar);
     }
 
-    ctx.fillStyle = activa ? "#167650" : "#193e32";
+    ctx.fillStyle = this.colores.nota;
     ctx.beginPath();
     ctx.ellipse(x, y, 6.4, 4.4, -0.35, 0, 2 * Math.PI);
     ctx.fill();

@@ -3,6 +3,13 @@ const entrada = document.querySelector("#wav");
 const transcribir = document.querySelector("#transcribir");
 const estado = document.querySelector("#estado");
 const reproductor = document.querySelector("#reproductor");
+const controlesAudio = document.querySelector("#controles-audio");
+const botonAudio = document.querySelector("#reproducir-audio");
+const progresoAudio = document.querySelector("#progreso-audio");
+const tiempoAudio = document.querySelector("#tiempo-audio");
+const totalAudio = document.querySelector("#total-audio");
+const ajustesVolumen = document.querySelector("#ajustes-volumen");
+const volumenAudio = document.querySelector("#volumen-audio");
 const nombreArchivo = document.querySelector("#nombre-archivo");
 const duracionArchivo = document.querySelector("#duracion-archivo");
 const fichaArchivo = document.querySelector("#archivo");
@@ -20,6 +27,30 @@ let seguimiento;
 let pentagrama;
 let archivosResultado;
 let animacion = 0;
+
+function relojAudio(segundos) {
+  const enteros = Math.floor(segundos);
+  return `${Math.floor(enteros / 60)}:${String(enteros % 60).padStart(2, "0")}`;
+}
+
+function actualizarProgresoAudio() {
+  const duracion = Number(progresoAudio.max);
+  const tiempo = Math.min(reproductor.currentTime, duracion);
+  const transcurrido = relojAudio(tiempo);
+  const total = relojAudio(duracion);
+  progresoAudio.value = tiempo;
+  progresoAudio.style.setProperty("--progreso", `${duracion ? tiempo * 100 / duracion : 0}%`);
+  if (tiempoAudio.textContent !== transcurrido) tiempoAudio.textContent = transcurrido;
+  if (totalAudio.textContent !== total) totalAudio.textContent = total;
+  const valor = `${transcurrido} de ${total}`;
+  if (progresoAudio.getAttribute("aria-valuetext") !== valor) progresoAudio.setAttribute("aria-valuetext", valor);
+}
+
+function actualizarBotonAudio() {
+  const sonando = !reproductor.paused && !reproductor.ended;
+  botonAudio.classList.toggle("reproduciendo", sonando);
+  botonAudio.setAttribute("aria-label", sonando ? "Pausar" : "Reproducir");
+}
 
 function actualizarCursor() {
   if (!seguimiento || seguimiento.cursor.hidden) return;
@@ -50,8 +81,9 @@ function actualizarCursor() {
 }
 
 function animarCursor() {
+  actualizarProgresoAudio();
   actualizarReproduccion();
-  animacion = seguimiento && !reproductor.paused && !reproductor.ended
+  animacion = !reproductor.paused && !reproductor.ended
     ? requestAnimationFrame(animarCursor)
     : 0;
 }
@@ -63,14 +95,15 @@ function actualizarReproduccion() {
 }
 
 function mostrarCursor() {
-  if (!seguimiento) return;
-  seguimiento.cursor.hidden = false;
+  if (seguimiento) seguimiento.cursor.hidden = false;
   if (!animacion) animarCursor();
 }
 
 function detenerCursor() {
   cancelAnimationFrame(animacion);
   animacion = 0;
+  actualizarBotonAudio();
+  actualizarProgresoAudio();
   actualizarReproduccion();
 }
 
@@ -99,15 +132,21 @@ function limpiarSeguimiento() {
   archivosResultado = undefined;
   pentagrama?.cerrar();
   pentagrama = undefined;
-  detenerCursor();
 }
 
 entrada.addEventListener("change", () => {
   const archivo = entrada.files[0];
   limpiarSeguimiento();
+  reproductor.pause();
+  detenerCursor();
   if (urlAudio) URL.revokeObjectURL(urlAudio);
   urlAudio = archivo ? URL.createObjectURL(archivo) : undefined;
-  reproductor.hidden = !archivo;
+  controlesAudio.hidden = !archivo;
+  botonAudio.disabled = true;
+  progresoAudio.disabled = true;
+  progresoAudio.max = 0;
+  ajustesVolumen.open = false;
+  actualizarProgresoAudio();
   errorReproduccion.hidden = true;
   if (urlAudio) {
     reproductor.src = urlAudio;
@@ -126,21 +165,53 @@ entrada.addEventListener("change", () => {
 });
 
 reproductor.addEventListener("loadedmetadata", () => {
-  if (Number.isFinite(reproductor.duration)) {
+  if (Number.isFinite(reproductor.duration) && reproductor.duration > 0) {
     duracionArchivo.textContent = `${formatoDuracion.format(reproductor.duration)} s`;
+    progresoAudio.max = reproductor.duration;
+    progresoAudio.disabled = false;
+    botonAudio.disabled = false;
+    actualizarProgresoAudio();
   }
 });
 
 reproductor.addEventListener("error", () => {
   if (urlAudio) {
-    reproductor.hidden = true;
+    controlesAudio.hidden = true;
     errorReproduccion.hidden = false;
   }
 });
 
-reproductor.addEventListener("play", mostrarCursor);
+botonAudio.addEventListener("click", async () => {
+  if (!reproductor.paused) {
+    reproductor.pause();
+    return;
+  }
+
+  errorReproduccion.hidden = true;
+  try {
+    await reproductor.play();
+  } catch (error) {
+    if (error.name !== "AbortError") errorReproduccion.hidden = false;
+  }
+});
+
+progresoAudio.addEventListener("input", () => {
+  reproductor.currentTime = progresoAudio.valueAsNumber;
+  actualizarProgresoAudio();
+  actualizarReproduccion();
+});
+
+volumenAudio.addEventListener("input", () => {
+  reproductor.volume = volumenAudio.valueAsNumber;
+});
+
+reproductor.addEventListener("play", () => {
+  actualizarBotonAudio();
+  mostrarCursor();
+});
 reproductor.addEventListener("pause", detenerCursor);
 reproductor.addEventListener("ended", detenerCursor);
+reproductor.addEventListener("timeupdate", actualizarProgresoAudio);
 reproductor.addEventListener("seeking", actualizarReproduccion);
 reproductor.addEventListener("seeked", actualizarReproduccion);
 

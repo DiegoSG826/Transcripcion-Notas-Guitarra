@@ -42,7 +42,11 @@ class TestWebApp(unittest.TestCase):
         self.assertNotIn('id="visor-pentagrama"', inicio.get_data(as_text=True))
 
         ejemplo = self.cliente.get("/?ejemplo=1")
-        self.assertIn("Resultado de ejemplo", ejemplo.get_data(as_text=True))
+        pagina = ejemplo.get_data(as_text=True)
+        self.assertIn("Resultado de ejemplo", pagina)
+        tablatura = re.search(r'<pre class="tablatura">(.*?)</pre>', pagina, re.DOTALL)[1]
+        self.assertIn('<span class="traste-tablatura">0</span>', tablatura)
+        self.assertEqual(re.sub(r"<[^>]+>", "", tablatura), TABLATURA_EJEMPLO)
         self.assertIn('data-duracion="3.0"', ejemplo.get_data(as_text=True))
         self.assertNotIn('id="tiempos-tablatura"', ejemplo.get_data(as_text=True))
         archivos = self.descargas(ejemplo)

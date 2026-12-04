@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,6 +10,7 @@ from threading import Lock
 
 import soundfile as sf
 from flask import Flask, render_template, request
+from markupsafe import Markup
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 
@@ -44,6 +46,15 @@ def _nombre_nota(midi: int) -> str:
     return f"{NOMBRES_NOTAS[midi % 12]}{midi // 12 - 1}"
 
 
+def _estilizar_tablatura(tablatura: str) -> Markup:
+    partes = re.split(r"(^[eBGDAE](?=\|)|[0-9]+)", tablatura, flags=re.MULTILINE)
+    for indice in range(1, len(partes), 2):
+        texto = partes[indice]
+        clase = "traste-tablatura" if texto.isdigit() else "cuerda-tablatura"
+        partes[indice] = Markup('<span class="{}">{}</span>').format(clase, texto)
+    return Markup("").join(partes)
+
+
 def create_app(
     transcribir: Callable[[Path], ResultadoInferencia] | None = None,
     *,
@@ -55,7 +66,9 @@ def create_app(
     """Carga el servicio real en la primera solicitud válida y reutiliza el modelo."""
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024
-    app.jinja_env.filters.update(segundos=_segundos, nombre_nota=_nombre_nota)
+    app.jinja_env.filters.update(
+        segundos=_segundos, nombre_nota=_nombre_nota, estilizar_tablatura=_estilizar_tablatura,
+    )
     exportador = ExportadorResultados()
 
     if transcribir is None and not modo_ejemplo:

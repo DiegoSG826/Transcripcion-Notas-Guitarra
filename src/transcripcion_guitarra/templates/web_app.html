@@ -11,7 +11,7 @@
 <body>
   <main class="pagina">
     <header class="encabezado">
-      <span class="pua" aria-hidden="true"></span>
+      <img class="icono-app" src="{{ url_for('static', filename='icono-app.png') }}" width="96" height="96" alt="">
       <h1>Transcripción de guitarra</h1>
     </header>
 
@@ -26,7 +26,26 @@
             <span class="nombre" id="nombre-archivo">{{ archivo }}</span>
             <span class="duracion" id="duracion-archivo">{{ duracion|segundos if duracion is defined }}</span>
           </div>
-          <audio id="reproductor" controls preload="metadata" aria-label="Reproductor del WAV seleccionado" hidden></audio>
+          <audio id="reproductor" preload="metadata" hidden></audio>
+          <div class="controles-audio" id="controles-audio" role="group" aria-label="Reproductor del WAV seleccionado" hidden>
+            <button id="reproducir-audio" class="boton-reproduccion" type="button" aria-label="Reproducir"
+                    aria-controls="reproductor" disabled></button>
+            <div class="avance-audio">
+              <input id="progreso-audio" class="progreso-audio" type="range" min="0" max="0" step="any" value="0"
+                     aria-label="Posición del audio" disabled>
+              <div class="tiempos-audio" aria-hidden="true">
+                <span id="tiempo-audio">0:00</span>
+                <span id="total-audio">0:00</span>
+              </div>
+            </div>
+            <details class="volumen-audio" id="ajustes-volumen">
+              <summary aria-label="Volumen" title="Volumen"><span class="icono-volumen" aria-hidden="true"></span></summary>
+              <div class="panel-volumen">
+                <label for="volumen-audio">Volumen</label>
+                <input id="volumen-audio" type="range" min="0" max="1" step="0.05" value="1">
+              </div>
+            </details>
+          </div>
           <p class="error" id="error-reproduccion" role="alert" hidden>El navegador no pudo reproducir este WAV.</p>
           <button class="boton principal" type="submit" id="transcribir">Transcribir</button>
         </form>
@@ -50,7 +69,7 @@
           </header>
           <div class="visor-tablatura" tabindex="0" aria-label="Tablatura de seis cuerdas">
             <div class="pista-tablatura">
-              <pre class="tablatura">{{ tablatura }}</pre>
+              <pre class="tablatura">{{ tablatura|estilizar_tablatura }}</pre>
               {% if tiempos_tablatura %}
               <span class="cursor-tablatura" aria-hidden="true" hidden></span>
               {% endif %}
@@ -92,9 +111,9 @@
             <tbody>
               {% for evento in eventos %}
               <tr>
-                <td>{{ evento.onset_s|segundos }}</td>
-                <td>{{ evento.string_conventional }}</td>
-                <td>{{ evento.fret }}</td>
+                <td class="numero">{{ evento.onset_s|segundos }}</td>
+                <td class="numero">{{ evento.string_conventional }}</td>
+                <td class="numero">{{ evento.fret }}</td>
                 <td>{{ evento.midi_note|nombre_nota }}</td>
               </tr>
               {% endfor %}
