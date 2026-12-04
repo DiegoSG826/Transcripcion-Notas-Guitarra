@@ -36,7 +36,9 @@ class Pentagrama {
       sostenido: SOSTENIDOS.includes(midi_note % 12),
     }));
     this.tiempo = null;
-    this.alDesplazar = () => this.dibujar();
+    this.alDesplazar = () => {
+      if (this.visor.scrollLeft !== this.desplazamientoDibujado) this.dibujar();
+    };
     this.observador = new ResizeObserver(() => this.ajustarTamano());
     this.observador.observe(visor);
     this.visor.addEventListener("scroll", this.alDesplazar, { passive: true });
@@ -67,10 +69,7 @@ class Pentagrama {
   mostrarTiempo(tiempo) {
     if (!this.ancho) return;
     this.tiempo = Math.min(tiempo, this.duracion);
-    const x = this.xEnPantalla(this.tiempo);
-    if (x < ORIGEN_TIEMPO - 12 || x > this.ancho * 0.85) {
-      this.visor.scrollLeft += x - this.ancho * 0.35;
-    }
+    desplazarConCursor(this.visor, this.xEnPantalla(this.tiempo) + this.visor.scrollLeft);
     this.dibujar();
   }
 
@@ -88,6 +87,7 @@ class Pentagrama {
   dibujar() {
     if (!this.ancho) return;
 
+    this.desplazamientoDibujado = this.visor.scrollLeft;
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.ancho, ALTO_PENTAGRAMA);
     ctx.lineWidth = 1;

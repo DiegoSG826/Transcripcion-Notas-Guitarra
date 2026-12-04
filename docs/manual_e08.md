@@ -21,7 +21,7 @@ Prepara una grabación WAV de guitarra en afinación estándar. El servicio remu
 1. Abre [la demo local](http://127.0.0.1:5000/) y pulsa **Seleccionar WAV**. La página acepta un archivo por carga y limita la solicitud a 64 MiB.
 2. Usa el botón circular de la franja de audio para reproducir o pausar. La onda muestra la intensidad del WAV y la barra ámbar permite saltar a otro punto de la grabación. El icono de altavoz abre el control de volumen.
 3. Pulsa **Transcribir** y revisa la tablatura, el pentagrama que aparece debajo y la tabla de eventos. La primera transcripción incluye la lectura del modelo.
-4. Pulsa **Reproducir**. Una línea ámbar sigue la posición del audio en ambas vistas y cada panel se desplaza horizontalmente para mantenerla a la vista. Las notas activas de la transcripción se resaltan en el pentagrama. Al pausar, ambas líneas se detienen. Si adelantas o retrocedes, ambas se mueven al punto elegido.
+4. Pulsa **Reproducir**. Una línea ámbar sigue la posición del audio en ambas vistas. Cuando la línea supera el centro del panel, la vista se desplaza de forma continua a su ritmo. Las notas activas se resaltan en el pentagrama. Al pausar, ambas líneas se detienen. Si adelantas o retrocedes, ambas se mueven al punto elegido.
 5. Junto a la tabla de eventos, pulsa **TXT**, **CSV** o **JSON** para descargar los archivos de la transcripción que estás viendo.
 
 Si aparece un error de lectura, selecciona un WAV válido con al menos una muestra. Si falta el modelo o una configuración, comprueba las tres rutas indicadas en la preparación. Detén el servidor con `Ctrl+C`.

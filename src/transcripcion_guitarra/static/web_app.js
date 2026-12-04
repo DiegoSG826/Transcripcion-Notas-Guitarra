@@ -99,12 +99,10 @@ function actualizarBotonAudio() {
   botonAudio.setAttribute("aria-label", sonando ? "Pausar" : "Reproducir");
 }
 
-function actualizarCursor() {
-  if (!seguimiento || seguimiento.cursor.hidden) return;
-
+function actualizarCursor(tiempoAudio) {
   const { visor, pista, cursor, tiempos } = seguimiento;
   const cantidadColumnas = tiempos.length - 1;
-  const tiempo = Math.min(reproductor.currentTime, tiempos[cantidadColumnas]);
+  const tiempo = Math.min(tiempoAudio, tiempos[cantidadColumnas]);
   let columna = 0;
   let derecha = cantidadColumnas;
   while (derecha - columna > 1) {
@@ -119,12 +117,8 @@ function actualizarCursor() {
   const posicion = 2 + columna * 3 + avance * anchoCelda;
   const anchoLinea = cantidadColumnas * 3 + 2;
   const x = pista.offsetLeft + posicion * pista.offsetWidth / anchoLinea;
-  const izquierda = visor.scrollLeft;
-  const anchoVisible = visor.clientWidth;
   cursor.style.transform = `translateX(calc(${posicion}ch - 50%))`;
-  if (x < izquierda || x > izquierda + anchoVisible * 0.85) {
-    visor.scrollLeft = x - anchoVisible * 0.35;
-  }
+  desplazarConCursor(visor, x);
 }
 
 function animarCursor() {
@@ -137,8 +131,9 @@ function animarCursor() {
 
 function actualizarReproduccion() {
   if (!seguimiento || seguimiento.cursor.hidden) return;
-  actualizarCursor();
-  pentagrama?.mostrarTiempo(reproductor.currentTime);
+  const tiempo = reproductor.currentTime;
+  actualizarCursor(tiempo);
+  pentagrama?.mostrarTiempo(tiempo);
 }
 
 function mostrarCursor() {
