@@ -5,6 +5,7 @@ const estado = document.querySelector("#estado");
 const reproductor = document.querySelector("#reproductor");
 const controlesAudio = document.querySelector("#controles-audio");
 const botonAudio = document.querySelector("#reproducir-audio");
+const ondaAudio = document.querySelector("#onda-audio");
 const progresoAudio = document.querySelector("#progreso-audio");
 const tiempoAudio = document.querySelector("#tiempo-audio");
 const totalAudio = document.querySelector("#total-audio");
@@ -38,12 +39,58 @@ function actualizarProgresoAudio() {
   const tiempo = Math.min(reproductor.currentTime, duracion);
   const transcurrido = relojAudio(tiempo);
   const total = relojAudio(duracion);
+  const avance = duracion ? tiempo / duracion : 0;
   progresoAudio.value = tiempo;
-  progresoAudio.style.setProperty("--progreso", `${duracion ? tiempo * 100 / duracion : 0}%`);
+  progresoAudio.style.setProperty("--progreso", `${avance * 100}%`);
+  const barras = ondaAudio.children;
+  const reproducidas = Math.floor(avance * barras.length);
+  for (let i = 0; i < barras.length; i++) {
+    barras[i].classList.toggle("reproducida", i < reproducidas);
+  }
   if (tiempoAudio.textContent !== transcurrido) tiempoAudio.textContent = transcurrido;
   if (totalAudio.textContent !== total) totalAudio.textContent = total;
   const valor = `${transcurrido} de ${total}`;
   if (progresoAudio.getAttribute("aria-valuetext") !== valor) progresoAudio.setAttribute("aria-valuetext", valor);
+}
+
+async function dibujarOnda(archivo, fuente) {
+  if (typeof OfflineAudioContext !== "function" || archivo.size >= 64 * 1024 * 1024) return;
+
+  let audio;
+  try {
+    const muestras = await archivo.arrayBuffer();
+    if (fuente !== urlAudio) return;
+    const contexto = new OfflineAudioContext(1, 1, 22050);
+    audio = await contexto.decodeAudioData(muestras);
+  } catch {
+    // La vista de la onda es opcional. El reproductor gestiona sus propios errores.
+    return;
+  }
+  if (fuente !== urlAudio) return;
+
+  const canales = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i));
+  const cantidad = 49;
+  const picos = [];
+  for (let i = 0; i < cantidad; i++) {
+    const inicio = Math.floor(i * audio.length / cantidad);
+    const fin = Math.floor((i + 1) * audio.length / cantidad);
+    const paso = Math.max(1, Math.ceil((fin - inicio) / 512));
+    let pico = 0;
+    for (const canal of canales) {
+      for (let muestra = inicio; muestra < fin; muestra += paso) {
+        pico = Math.max(pico, Math.abs(canal[muestra]));
+      }
+    }
+    picos.push(pico);
+  }
+  const maximo = Math.max(...picos) || 1;
+  ondaAudio.replaceChildren(...picos.map((pico) => {
+    const barra = document.createElement("span");
+    barra.style.setProperty("--amplitud", `${Math.max(10, pico * 100 / maximo)}%`);
+    return barra;
+  }));
+  ondaAudio.hidden = false;
+  actualizarProgresoAudio();
 }
 
 function actualizarBotonAudio() {
@@ -137,6 +184,8 @@ function limpiarSeguimiento() {
 entrada.addEventListener("change", () => {
   const archivo = entrada.files[0];
   limpiarSeguimiento();
+  ondaAudio.replaceChildren();
+  ondaAudio.hidden = true;
   reproductor.pause();
   detenerCursor();
   if (urlAudio) URL.revokeObjectURL(urlAudio);
@@ -150,6 +199,7 @@ entrada.addEventListener("change", () => {
   errorReproduccion.hidden = true;
   if (urlAudio) {
     reproductor.src = urlAudio;
+    dibujarOnda(archivo, urlAudio);
   } else {
     reproductor.removeAttribute("src");
     reproductor.load();
