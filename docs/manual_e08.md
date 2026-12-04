@@ -4,7 +4,7 @@ La aplicación recibe un WAV de guitarra y estima los trastes activos de sus sei
 
 ## Preparación
 
-Usa Python 3.12 y el entorno virtual descrito en el [README](../README.md). Ejecuta los comandos de esta guía desde la raíz del repositorio. El sistema lee estos archivos de forma predeterminada:
+Usa Python 3.12 y sigue la [preparación de la demo local](../README.md#ejecutar-la-demo-web-local) para crear el entorno virtual e instalar las dependencias. Ejecuta los comandos de esta guía desde la raíz del repositorio. El sistema lee estos archivos de forma predeterminada:
 
 - [Configuración de audio y CQT](../configs/inferencia_e08.json).
 - [Configuración de suavizado](../configs/suavizado_e08.json), con la ventana de un frame elegida en validación.
@@ -14,8 +14,10 @@ Prepara una grabación WAV de guitarra en afinación estándar. El servicio remu
 
 ## Demostración en el navegador
 
+Inicia el servidor Flask y deja abierta la terminal mientras usas la demo.
+
 ```powershell
-.\.venv\Scripts\python.exe -m flask --app src/transcripcion_guitarra/web_app.py run --host 127.0.0.1
+.\.venv\Scripts\python.exe -m flask --app src/transcripcion_guitarra/web_app.py run --host 127.0.0.1 --port 5000
 ```
 
 1. Abre [la demo local](http://127.0.0.1:5000/) y pulsa **Seleccionar WAV**. La página acepta un archivo por carga y limita la solicitud a 64 MiB.

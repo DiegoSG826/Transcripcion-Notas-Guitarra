@@ -18,6 +18,34 @@ El proyecto busca procesar una grabación WAV de guitarra, estimar notas a lo la
 
 El sistema procesa WAV de guitarra y produce tablatura ASCII y eventos exportables a CSV/JSON. La demo web local muestra la tablatura y un pentagrama sincronizados con la reproducción del audio.
 
+## Ejecutar la demo web local
+
+Abre PowerShell en la raíz del repositorio. Si es tu primera vez ejecutando el proyecto, crea el entorno virtual con Python 3.12 e instala las dependencias.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Inicia el servidor Flask desde la misma carpeta.
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app src/transcripcion_guitarra/web_app.py run --host 127.0.0.1 --port 5000
+```
+
+1. Deja abierta la terminal y entra en [http://127.0.0.1:5000/](http://127.0.0.1:5000/).
+2. Pulsa **Seleccionar WAV**, elige una grabación de guitarra y pulsa **Transcribir**. La demo usa el [modelo CRNN incluido en el repositorio](reports/e06_entrenamiento/mejor_crnn.keras).
+3. Pulsa **Reproducir** para seguir el audio con el cursor ámbar. La tablatura y el pentagrama se desplazan de forma continua durante la reproducción. Puedes revisar los eventos detectados y descargar la tablatura en TXT o los eventos en CSV y JSON.
+4. Pulsa `Ctrl+C` en la terminal para detener el servidor.
+
+Para obtener los mismos archivos desde la terminal, reemplaza `ruta/al/audio.wav` con la ruta a tu grabación.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/transcribir_wav.py ruta/al/audio.wav --salida outputs/mi_transcripcion
+```
+
+Consulta el [manual de E08](docs/manual_e08.md) para interpretar las salidas y repetir la demostración con los WAV de verificación.
+
 ## Fuente de planificación
 
 El archivo Planner es la referencia principal del calendario, las tareas, responsables, revisores, dependencias, entregables y criterios de aceptación. El proyecto se organiza en ocho etapas durante el periodo del **26 de octubre al 28 de noviembre de 2026**, que contiene cinco semanas laborables.
@@ -69,24 +97,6 @@ reports/auditoria_datos_20261026T055130_817529Z.json
 También se verificó la instalación de `requirements.txt`, `pip check` no detectó requisitos incumplidos y las nueve bibliotecas principales pudieron importarse correctamente. El detalle de estas pruebas está en [`docs/validacion_paquete.md`](docs/validacion_paquete.md).
 
 La auditoría comprueba el inventario y los aspectos estructurales implementados por el script; no certifica que las anotaciones sean musicalmente correctas ni que estén alineadas temporalmente con el audio. El modelo entrenado, sus métricas, la inferencia completa y la tablatura generada no deben declararse terminados hasta contar con evidencias de ejecución.
-
-### Demo web local de E08
-
-Desde la raíz del repositorio, con las dependencias de `requirements.txt` instaladas:
-
-```powershell
-.\.venv\Scripts\python.exe -m flask --app src/transcripcion_guitarra/web_app.py run --host 127.0.0.1
-```
-
-Abre [http://127.0.0.1:5000/](http://127.0.0.1:5000/), selecciona un WAV y pulsa **Transcribir**. La aplicación carga el checkpoint de E06 y muestra la tablatura, el pentagrama y los eventos detectados en ese audio. Pulsa **Reproducir** para seguir ambas vistas. El pentagrama usa los tiempos en segundos y las descargas se ofrecen en TXT, CSV y JSON.
-
-Para obtener los mismos archivos desde la terminal:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/transcribir_wav.py ruta/al/audio.wav --salida outputs/mi_transcripcion
-```
-
-El [manual de E08](docs/manual_e08.md) documenta los dos modos de uso, los formatos y la demostración reproducible.
 
 ## 1. Requisitos
 
