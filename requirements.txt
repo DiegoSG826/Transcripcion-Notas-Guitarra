@@ -10,3 +10,4 @@ librosa>=0.10.2
 soundfile>=0.12
 jams>=0.3.4
 tensorflow>=2.16,<2.20
+Flask>=3.1,<4

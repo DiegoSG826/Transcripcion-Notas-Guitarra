@@ -6,7 +6,6 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -28,15 +27,7 @@ def main() -> None:
         resultado = json.loads(args.eventos.read_text(encoding="utf-8"))
         eventos = [EventoNota(**registro) for registro in resultado["eventos"]]
         tablatura = GeneradorTablatura().generar(eventos, duracion_s=resultado["duration_s"])
-        archivos = ExportadorResultados().serializar(tablatura, eventos)
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(prefix=".e08_t03_", dir=destino.parent) as temporal:
-            paquete = Path(temporal) / "resultado"
-            paquete.mkdir()
-            for formato, texto in archivos.items():
-                nombre = "tablatura" if formato == "txt" else "eventos"
-                (paquete / f"{nombre}.{formato}").write_text(texto, encoding="utf-8", newline="\n")
-            paquete.rename(destino)
+        ExportadorResultados().guardar(tablatura, eventos, destino)
     except (OSError, KeyError, TypeError, ValueError) as exc:
         parser.exit(1, f"Error al exportar la tablatura: {exc}\n")
 

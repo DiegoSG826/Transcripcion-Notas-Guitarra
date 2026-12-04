@@ -47,7 +47,7 @@ Las constantes del dominio mantienen seis cuerdas, 21 clases por cuerda, clase 0
 | E06 | `Entrenador`, `ExperimentTracker`, `CheckpointRepository` | Entrenar, registrar experimentos y persistir checkpoints. |
 | E07 | `Evaluador`, `MetricasPorCuerda`, `ReporteEvaluacion` | Calcular métricas y exportar resultados sin incluir relleno. |
 | E08 | `ServicioInferencia`, `SuavizadorPredicciones`, `GeneradorTablatura`, `ExportadorResultados` | Convertir un WAV en estados, eventos y tablatura. |
-| Demo local | `ControladorWeb` o adaptador equivalente | Recibir una carga local y mostrar o descargar un `ResultadoInferencia`. |
+| Demo local | Flask y la vista `Pentagrama` | Recibir un WAV y presentar un `ResultadoInferencia` como tablatura, pentagrama y descargas. |
 
 Las clases de cada etapa se implementan en módulos de `src/transcripcion_guitarra/`. Los scripts en `scripts/` solo crean objetos, reciben argumentos y muestran resultados.
 
@@ -56,7 +56,7 @@ Las clases de cada etapa se implementan en módulos de `src/transcripcion_guitar
 ## 4. Reglas de diseño
 
 1. Una clase representa una responsabilidad estable. No mezcla lectura de archivos, cálculo, presentación y persistencia.
-2. Los constructores reciben dependencias explícitas. Por ejemplo, `ServicioInferencia` recibe preprocesador, extractor CQT, modelo, suavizador y exportador.
+2. Los constructores reciben dependencias explícitas. Por ejemplo, `ServicioInferencia` recibe preprocesador, segmentador, extractor CQT y modelo, y permite inyectar el suavizador y el generador de tablatura.
 3. Las configuraciones se agrupan en dataclasses inmutables y se guardan junto al experimento o checkpoint.
 4. Las reglas de etiquetas, orden de cuerdas, clases y tiempo viven en entidades o servicios de dominio, no se repiten en scripts o HTML.
 5. La interfaz web no llama TensorFlow ni procesa archivos directamente. Invoca al mismo `ServicioInferencia` de E08 que usa la CLI.
@@ -67,12 +67,12 @@ Las clases de cada etapa se implementan en módulos de `src/transcripcion_guitar
 
 ```text
 ServicioInferencia.transcribir(wav)
-  -> AudioPreprocessor.procesar(wav)
-  -> CQTExtractor.extraer(audio)
-  -> CRNNTranscriptor.predecir(cqt)
-  -> SuavizadorPredicciones.aplicar(probabilidades)
-  -> GeneradorTablatura.generar(estados, metadatos)
+  -> predecir_frames(wav)
+       -> AudioPreprocessor, SegmentadorAudio, CQTExtractor y CRNNTranscriptor
+  -> SuavizadorPredicciones.aplicar(probabilidades, valid_mask)
+  -> convertir_estados_en_eventos(estados, metadatos)
+  -> GeneradorTablatura.generar(eventos, duracion_s)
   -> ResultadoInferencia
 ```
 
-La CLI exporta el resultado y la demo local lo presenta y permite descargarlo. Así se conserva una sola implementación de inferencia y una sola interpretación de tiempos, clases y eventos.
+La CLI y la demo local usan `ExportadorResultados` para generar los mismos formatos de salida. En el navegador, `pentagrama.js` lee las alturas MIDI y los tiempos del JSON de esa ejecución. El reproductor proporciona un solo reloj a la tablatura y al pentagrama.

@@ -16,7 +16,35 @@
 
 El proyecto busca procesar una grabación WAV de guitarra, estimar notas a lo largo del tiempo y producir una tablatura ASCII básica. La propuesta técnica emplea el conjunto GuitarSet, preprocesamiento de audio, una representación CQT y un modelo CNN/CRNN. El código se organiza con programación orientada a objetos, separando entidades de dominio, servicios de aplicación, infraestructura y presentación.
 
-El alcance inicial se limita a WAV, notas y tablatura ASCII, con eventos exportables a CSV/JSON y una demo web local para cargar un WAV, ver la tablatura y descargar los resultados. Las funcionalidades y resultados se considerarán completos únicamente después de implementarlos y verificarlos.
+El sistema procesa WAV de guitarra y produce tablatura ASCII y eventos exportables a CSV/JSON. La demo web local muestra la tablatura y un pentagrama sincronizados con la reproducción del audio.
+
+## Ejecutar la demo web local
+
+Abre PowerShell en la raíz del repositorio. Si es tu primera vez ejecutando el proyecto, crea el entorno virtual con Python 3.12 e instala las dependencias.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Inicia el servidor Flask desde la misma carpeta.
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app src/transcripcion_guitarra/web_app.py run --host 127.0.0.1 --port 5000
+```
+
+1. Deja abierta la terminal y entra en [http://127.0.0.1:5000/](http://127.0.0.1:5000/).
+2. Pulsa **Seleccionar WAV**, elige una grabación de guitarra y pulsa **Transcribir**. La demo usa el [modelo CRNN incluido en el repositorio](reports/e06_entrenamiento/mejor_crnn.keras).
+3. Pulsa **Reproducir** para seguir el audio con el cursor ámbar. La tablatura y el pentagrama se desplazan de forma continua durante la reproducción. Puedes revisar los eventos detectados y descargar la tablatura en TXT o los eventos en CSV y JSON.
+4. Pulsa `Ctrl+C` en la terminal para detener el servidor.
+
+Para obtener los mismos archivos desde la terminal, reemplaza `ruta/al/audio.wav` con la ruta a tu grabación.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/transcribir_wav.py ruta/al/audio.wav --salida outputs/mi_transcripcion
+```
+
+Consulta el [manual de E08](docs/manual_e08.md) para interpretar las salidas y repetir la demostración con los WAV de verificación.
 
 ## Fuente de planificación
 

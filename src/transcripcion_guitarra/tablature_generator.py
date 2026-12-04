@@ -8,6 +8,8 @@ import json
 from collections.abc import Sequence
 from math import isfinite
 from numbers import Integral
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .domain import MIDI_CUERDAS_ABIERTAS, NUM_CUERDAS, EventoNota
 
@@ -32,18 +34,25 @@ def _notas_ordenadas(eventos: Sequence[EventoNota]) -> list[EventoNota]:
 class GeneradorTablatura:
     """Dibuja cada intervalo entre cambios de nota en una columna de dos caracteres."""
 
-    def generar(self, eventos: Sequence[EventoNota], *, duracion_s: float) -> str:
+    @staticmethod
+    def limites_temporales(eventos: Sequence[EventoNota], *, duracion_s: float) -> list[float]:
+        """Devuelve el inicio de cada columna y el final del audio."""
         if isinstance(duracion_s, bool) or not isfinite(duracion_s) or duracion_s <= 0:
             raise ValueError("La duración del WAV debe ser positiva y finita.")
 
-        notas = _notas_ordenadas(eventos)
         limites = {0.0, duracion_s}
-        for nota in notas:
+        for nota in eventos:
+            if nota.fret is None:
+                continue
             if nota.offset_s > duracion_s:
                 raise ValueError("Una nota termina después del final del WAV.")
             limites.update((nota.onset_s, nota.offset_s))
+        return sorted(limites)
 
-        columnas = {tiempo: indice for indice, tiempo in enumerate(sorted(limites))}
+    def generar(self, eventos: Sequence[EventoNota], *, duracion_s: float) -> str:
+        notas = _notas_ordenadas(eventos)
+        limites = self.limites_temporales(notas, duracion_s=duracion_s)
+        columnas = {tiempo: indice for indice, tiempo in enumerate(limites)}
         lineas = [["--"] * (len(columnas) - 1) for _ in range(NUM_CUERDAS)]
         for nota in notas:
             inicio, fin = columnas[nota.onset_s], columnas[nota.offset_s]
@@ -85,3 +94,19 @@ class ExportadorResultados:
             "csv": csv_eventos.getvalue(),
             "json": json.dumps(filas, indent=2, allow_nan=False) + "\n",
         }
+
+    def guardar(self, tablatura_ascii: str, eventos: Sequence[EventoNota], destino: Path) -> None:
+        """Publica los tres archivos juntos en una carpeta nueva."""
+        destino = destino.absolute()
+        if destino.exists() or destino.is_symlink():
+            raise FileExistsError(f"La salida ya existe. Indica otra carpeta: {destino}")
+
+        archivos = self.serializar(tablatura_ascii, eventos)
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".e08_", dir=destino.parent) as temporal:
+            paquete = Path(temporal) / "resultado"
+            paquete.mkdir()
+            for formato, texto in archivos.items():
+                nombre = "tablatura" if formato == "txt" else "eventos"
+                (paquete / f"{nombre}.{formato}").write_text(texto, encoding="utf-8", newline="\n")
+            paquete.rename(destino)

@@ -9,7 +9,7 @@ La implementación se organiza con programación orientada a objetos. Las entida
 
 ## 1. Alcance acordado
 
-El sistema procesa un archivo WAV de guitarra y produce estados por cuerda, eventos musicales y tablatura ASCII. Durante entrenamiento usa pares WAV/JAMS de GuitarSet; en inferencia no requiere un archivo JAMS. Una demostración web local permite cargar un solo WAV, consultar la tablatura y descargar los resultados generados.
+El sistema procesa un archivo WAV de guitarra y produce estados por cuerda, eventos musicales y tablatura ASCII. Durante entrenamiento usa pares WAV/JAMS de GuitarSet; en inferencia no requiere un archivo JAMS. Una demostración web local permite cargar un solo WAV, consultar la tablatura y el pentagrama sincronizados y descargar los resultados generados.
 
 Dentro del alcance:
 
@@ -183,7 +183,7 @@ La aplicación web no implementa una segunda ruta de transcripción: llama a la 
 
 **Entrada:** una solicitud local con un único archivo WAV. Si el archivo no puede leerse, falta el checkpoint o falla la inferencia, la página informa un error claro y no ofrece resultados incompletos como correctos.
 
-**Salida visible:** tablatura ASCII y resumen de eventos de la solicitud actual.
+**Salida visible:** tablatura ASCII, pentagrama y tabla de eventos de la solicitud actual. La tablatura sigue sus límites de columna. El pentagrama usa la altura MIDI y los límites de cada evento, con un eje horizontal en segundos. Ambos consultan la posición del mismo reproductor al reproducir, pausar o buscar un instante.
 
 **Descargas:** archivos de tablatura de texto, eventos CSV y eventos JSON producidos por E08. Cada descarga conserva la misma ejecución mostrada en pantalla.
 

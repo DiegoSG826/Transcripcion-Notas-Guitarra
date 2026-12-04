@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcripción de guitarra</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='web_app.css') }}">
+  <script src="{{ url_for('static', filename='seguimiento.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='pentagrama.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='web_app.js') }}" defer></script>
+</head>
+<body>
+  <main class="pagina">
+    <header class="encabezado">
+      <img class="icono-app" src="{{ url_for('static', filename='icono-app.png') }}" width="112" height="112" alt="">
+      <h1>Transcripción de guitarra</h1>
+    </header>
+
+    <div class="paneles">
+      <section class="audio" aria-label="Archivo y reproducción de audio">
+        <form action="{{ url_for('procesar_wav') }}" method="post" enctype="multipart/form-data" id="carga">
+          <div class="origen-audio">
+            <div class="archivo" id="archivo" aria-live="polite"{% if not archivo %} hidden{% endif %}>
+              <span class="formato-audio" aria-hidden="true">WAV</span>
+              <div class="datos-archivo">
+                <span class="nombre" id="nombre-archivo">{{ archivo }}</span>
+                <span class="duracion" id="duracion-archivo">{{ duracion|segundos if duracion is defined }}</span>
+              </div>
+            </div>
+            <input id="wav" name="wav" type="file" accept=".wav,audio/wav,audio/x-wav" required>
+            <label class="boton selector" for="wav">Seleccionar WAV</label>
+            <button class="boton principal" type="submit" id="transcribir">Transcribir</button>
+          </div>
+          <audio id="reproductor" preload="metadata" hidden></audio>
+          <div class="controles-audio" id="controles-audio" role="group" aria-label="Reproductor del WAV seleccionado" hidden>
+            <button id="reproducir-audio" class="boton-reproduccion" type="button" aria-label="Reproducir"
+                    aria-controls="reproductor" disabled></button>
+            <div class="avance-audio">
+              <div class="onda-audio" id="onda-audio" aria-hidden="true" hidden></div>
+              <input id="progreso-audio" class="progreso-audio" type="range" min="0" max="0" step="any" value="0"
+                     aria-label="Posición del audio" disabled>
+              <div class="tiempos-audio" aria-hidden="true">
+                <span id="tiempo-audio">0:00</span>
+                <span id="total-audio">0:00</span>
+              </div>
+            </div>
+            <details class="volumen-audio" id="ajustes-volumen">
+              <summary aria-label="Volumen" title="Volumen"><span class="icono-volumen" aria-hidden="true"></span></summary>
+              <div class="panel-volumen">
+                <label for="volumen-audio">Volumen</label>
+                <input id="volumen-audio" type="range" min="0" max="1" step="0.05" value="1">
+              </div>
+            </details>
+          </div>
+          <p class="error" id="error-reproduccion" role="alert" hidden>El navegador no pudo reproducir este WAV.</p>
+        </form>
+
+        <p class="error" id="error-transcripcion" role="alert"{% if not error %} hidden{% endif %}>{{ error }}</p>
+        <p class="estado" id="estado" role="status"{% if tablatura is not defined %} hidden{% endif %}>
+          {% if tablatura is defined %}{{ 'Ejemplo listo' if ejemplo else 'Transcripción lista' }}{% endif %}
+        </p>
+        {% if modo_ejemplo %}
+        <a class="ver-ejemplo" id="ver-ejemplo" href="{{ url_for('inicio', ejemplo=1) }}"{% if ejemplo %} hidden{% endif %}>Ver ejemplo</a>
+        <p class="ayuda">Modo de ejemplo. La carga valida el WAV y muestra una tablatura de muestra.</p>
+        {% endif %}
+      </section>
+
+      <div class="resultados" id="resultados"{% if tablatura is not defined %} hidden{% endif %}>
+        {% if tablatura is defined %}
+        <div class="superficie-estudio">
+          <section class="vista-estudio" aria-labelledby="titulo-tablatura">
+            <header class="cabecera-resultado">
+              <h2 id="titulo-tablatura">Tablatura</h2>
+              {% if ejemplo %}
+              <span class="etiqueta">Resultado de ejemplo</span>
+              {% else %}
+              <span class="detalle-vista">6 cuerdas</span>
+              {% endif %}
+            </header>
+            <div class="visor-tablatura" tabindex="0" aria-label="Tablatura de seis cuerdas">
+              <div class="pista-tablatura">
+                <pre class="tablatura">{{ tablatura|estilizar_tablatura }}</pre>
+                {% if tiempos_tablatura %}
+                <span class="cursor-tablatura" aria-hidden="true" hidden></span>
+                {% endif %}
+              </div>
+            </div>
+          </section>
+
+          <section class="vista-estudio" aria-labelledby="titulo-pentagrama">
+            <header class="cabecera-resultado">
+              <h2 id="titulo-pentagrama">Pentagrama</h2>
+              <span class="detalle-vista" id="descripcion-pentagrama">Tiempo en segundos</span>
+            </header>
+            <div class="visor-pentagrama" id="visor-pentagrama" tabindex="0"
+                 aria-labelledby="titulo-pentagrama" aria-describedby="descripcion-pentagrama"
+                 data-duracion="{{ duracion }}">
+              <div class="pista-pentagrama">
+                <canvas role="img" aria-label="Notas en clave de sol para guitarra y su duración">
+                  Consulta las alturas y los tiempos en la tabla de eventos detectados.
+                </canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="pie-resultados">
+          <div class="descargas" role="group" aria-label="Descargar resultados">
+            {% for formato in ('txt', 'csv', 'json') %}
+            <button class="boton descarga" type="button" data-formato="{{ formato }}">{{ formato|upper }}</button>
+            {% endfor %}
+          </div>
+
+          <section class="vista-estudio" aria-labelledby="titulo-eventos">
+            <header class="cabecera-resultado">
+              <h2 id="titulo-eventos">Eventos detectados</h2>
+              {% if eventos %}
+              <span class="detalle-vista">{{ eventos|length }} {{ 'evento' if eventos|length == 1 else 'eventos' }}</span>
+              {% endif %}
+            </header>
+            {% if eventos %}
+            <table>
+              <thead><tr><th scope="col">Inicio</th><th scope="col">Cuerda</th><th scope="col">Traste</th><th scope="col">Nota</th></tr></thead>
+              <tbody>
+                {% for evento in eventos %}
+                <tr>
+                  <td class="numero">{{ evento.onset_s|segundos }}</td>
+                  <td class="numero">{{ evento.string_conventional }}</td>
+                  <td class="numero">{{ evento.fret }}</td>
+                  <td>{{ evento.midi_note|nombre_nota }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <p class="ayuda">No se detectaron notas en este audio.</p>
+            {% endif %}
+          </section>
+        </div>
+        {% if tiempos_tablatura %}
+        <script type="application/json" id="tiempos-tablatura">{{ tiempos_tablatura|tojson }}</script>
+        {% endif %}
+        <script type="application/json" id="descargas">{{ descargas|tojson }}</script>
+        {% endif %}
+      </div>
+
+      <section class="superficie-estudio" id="sin-resultado" aria-labelledby="titulo-pendiente"{% if tablatura is defined %} hidden{% endif %}>
+        <h2 id="titulo-pendiente">Tablatura</h2>
+        <p class="tablatura vacia">Selecciona un WAV y pulsa Transcribir para ver el resultado.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
