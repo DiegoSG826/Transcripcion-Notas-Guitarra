@@ -36,22 +36,22 @@ El paquete `src/transcripcion_guitarra` centraliza estas entidades:
 
 Las constantes del dominio mantienen seis cuerdas, 21 clases por cuerda, clase 0 para silencio y trastes 0 a 19. La entidad `EventoNota` valida índice de cuerda, duración positiva y rango de traste.
 
-## 3. Clases previstas por etapa
+## 3. Componentes implementados por etapa
 
-| Etapa | Clases principales | Responsabilidad |
+| Etapa | Componentes principales | Responsabilidad |
 |---|---|---|
 | E02 | `GuitarSetLoader`, `ValidadorEtiquetas`, `GeneradorParticiones`, `CatalogoEtiquetas` | Leer pares WAV/JAMS, crear eventos normalizados, registrar incidencias, crear particiones y validar la fuente completa de etiquetas con su política de máscaras. |
 | E03 | `AudioPreprocessor`, `SegmentadorAudio` | Cargar, normalizar y segmentar audio conservando sus tiempos. |
 | E04 | `CQTExtractor`, `AlineadorEtiquetas`, `ConstructorLotes` | Crear CQT, alinear eventos a frames y formar lotes con máscara. |
-| E05 | `ModelFactory`, `CRNNTranscriptor` | Construir, guardar y cargar las arquitecturas CNN/CRNN. |
-| E06 | `Entrenador`, `ExperimentTracker`, `CheckpointRepository` | Entrenar, registrar experimentos y persistir checkpoints. |
-| E07 | `Evaluador`, `MetricasPorCuerda`, `ReporteEvaluacion` | Calcular métricas y exportar resultados sin incluir relleno. |
+| E05 | `ConfiguracionCRNN`, `CRNNTranscriptor` | Construir, guardar y cargar la red CRNN. |
+| E06 | `ProveedorLotesGuitarSet`, `EntrenadorCRNN` | Preparar lotes, entrenar con máscaras, registrar el historial y guardar el checkpoint. |
+| E07 | `scripts/evaluar_crnn_test.py`, `supervision.py` | Calcular métricas y matrices de confusión por cuerda y exportar el informe de prueba. |
 | E08 | `ServicioInferencia`, `SuavizadorPredicciones`, `GeneradorTablatura`, `ExportadorResultados` | Convertir un WAV en estados, eventos y tablatura. |
-| Demo local | Flask y la vista `Pentagrama` | Recibir un WAV y presentar un `ResultadoInferencia` como tablatura, pentagrama y descargas. |
+| Demo local | Flask, Jinja, `web_app.js`, `Pentagrama` | Recibir un WAV, mostrar tablatura y pentagrama sincronizados con el reproductor y ofrecer las descargas. |
 
-Las clases de cada etapa se implementan en módulos de `src/transcripcion_guitarra/`. Los scripts en `scripts/` solo crean objetos, reciben argumentos y muestran resultados.
+Las clases y funciones compartidas viven en `src/transcripcion_guitarra/`. Los scripts de `scripts/` exponen los casos de uso desde la terminal. La evaluación de E07 acumula sus matrices desde `scripts/evaluar_crnn_test.py` y reutiliza la supervisión enmascarada del paquete.
 
-`supervision.py` centraliza la combinación de máscaras, la pérdida diferenciable de TensorFlow y los contadores de evaluación. E04 conserva la incertidumbre por cuerda; E05–E07 deben usar esa misma selección antes de calcular pérdidas y métricas. La política y su evidencia están en [politica_etiquetas_e02.md](politica_etiquetas_e02.md).
+`supervision.py` centraliza la combinación de máscaras, la pérdida diferenciable de TensorFlow y los contadores para entrenamiento. E04 transporta la máscara por cuerda y E06–E07 aplican la misma selección de posiciones antes de calcular pérdidas y métricas. [Política de etiquetas de E02](politica_etiquetas_e02.md)
 
 ## 4. Reglas de diseño
 
@@ -75,4 +75,6 @@ ServicioInferencia.transcribir(wav)
   -> ResultadoInferencia
 ```
 
-La CLI y la demo local usan `ExportadorResultados` para generar los mismos formatos de salida. En el navegador, `pentagrama.js` lee las alturas MIDI y los tiempos del JSON de esa ejecución. El reproductor proporciona un solo reloj a la tablatura y al pentagrama.
+La CLI y la demo local usan `ExportadorResultados` para generar los mismos formatos. Flask recibe el WAV, reutiliza el modelo tras la primera carga y renderiza con Jinja los resultados de la solicitud.
+
+En el navegador, `web_app.js` reproduce el WAV seleccionado y usa su `currentTime` en cada cuadro de animación. Sitúa el cursor de la tablatura dentro de la columna correspondiente e informa el mismo tiempo a `pentagrama.js`. Este dibuja las alturas MIDI y las duraciones de los eventos sobre un `canvas`. `seguimiento.js` calcula el desplazamiento de cada panel según la posición de su cursor y el ancho disponible. [Contratos de módulos](contratos_modulos.md)

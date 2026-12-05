@@ -179,10 +179,10 @@ independiente para cerrar E01-T03.
 
 ## 13. Ajuste de E01-T02: demo web local
 
-El contrato de módulos se actualizó a la versión 1.1 para incorporar una demo local como integración de E08. La página recibirá un solo WAV por solicitud, mostrará la tablatura ASCII y permitirá descargar los eventos CSV/JSON y el texto generado. Usará la misma inferencia de E08, no una segunda ruta de procesamiento.
+La versión 1.1 del contrato incorporó el requisito de una demo local que recibe un solo WAV por solicitud, muestra la tablatura ASCII y ofrece descargas TXT, CSV y JSON. E08-T04 implementó esa integración con el mismo servicio que usa la CLI y añadió la reproducción sincronizada con la tablatura y el pentagrama.
 
-No se incluye despliegue público, cuentas, historial persistente ni cargas concurrentes. La demostración sigue pendiente de implementación y prueba funcional cuando E08 tenga un checkpoint y sus módulos estables.
+La preparación del servidor y el recorrido de la demo están en el [manual de E08](manual_e08.md). Los casos de prueba y la igualdad de los resultados descargados están en la [verificación de E08-T04](../reports/e08_t04/verificacion.md).
 
 ## 14. Arquitectura de software
 
-El código fuente adopta programación orientada a objetos. Las entidades comunes se definen en el paquete de dominio, y la asignación de clases a las etapas E02--E08 se documenta en [arquitectura_poo.md](arquitectura_poo.md). Esta arquitectura separa la lógica de transcripción de los scripts y de la demo web, que usarán el mismo servicio de inferencia.
+El código fuente adopta programación orientada a objetos. Las entidades comunes se definen en el paquete de dominio y los componentes de E02 a E08 se describen en la [arquitectura POO](arquitectura_poo.md). La CLI y la demo web reutilizan el mismo servicio de inferencia.

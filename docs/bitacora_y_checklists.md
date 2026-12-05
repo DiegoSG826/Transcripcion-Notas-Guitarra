@@ -1,5 +1,9 @@
 # Bitácora y revisión inicial
 
+## 4 de diciembre de 2026 · Verificación de E08-T04
+
+Se verificó la interfaz Estudio con el arpegio de Freesound de 3,258 s y una pista de GuitarSet de 22,324 s. La demo obtuvo 23 y 57 eventos respectivamente. Los archivos TXT, CSV y JSON coincidieron con las salidas de consola en ambos casos. En una vista de 390 px, ambos paneles siguieron el cursor durante la reproducción de GuitarSet. Las capturas y los comandos se documentan en la [verificación de E08-T04](../reports/e08_t04/verificacion.md).
+
 ## 17 de noviembre de 2026: tratamiento de incidencias E02
 
 Se implementó la política solicitada de enmascarar intervalos ambiguos por
@@ -14,11 +18,12 @@ excluidas. La suite completa obtuvo 68 pruebas correctas, incluidas pérdida y
 gradientes TensorFlow. No se ejecutó entrenamiento de un modelo.
 
 Comandos, política, alcance y evidencia: [politica_etiquetas_e02.md](politica_etiquetas_e02.md).
-No se registra una revisión musical manual ni una aceptación de terceros. Las
-etapas posteriores deben integrar la pérdida y las métricas con estas máscaras.
+Esta ejecución corresponde a la validación técnica de la política. El
+entrenamiento y la evaluación posteriores aplicaron las máscaras descritas.
+Consulta el [protocolo de E07](evaluacion_e07.md) para ver su uso en prueba.
 La lista siguiente conserva el seguimiento inicial como registro histórico.
 
-## Estado conocido
+## Estado conocido en la planeación inicial
 
 - [x] Tema, institución, materia, cuatro integrantes y grupo definidos.
 - [x] Entrada por archivos grabados y salida inicial notas/tablatura de texto.

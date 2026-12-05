@@ -131,6 +131,8 @@ T-01 documenta el protocolo, las métricas y la evidencia de validación. T-02 e
 
 La evaluación congelada está cerrada. Si se cambia el modelo o se ajusta el posprocesamiento tras consultar test, esas cifras dejan de ser una medición independiente para la nueva versión y se necesitará otra partición de prueba.
 
+E08 usa el checkpoint seleccionado para transcribir WAV externos. La comparación entre la demo y la CLI comprueba los archivos de salida y la sincronización con el audio. Las métricas de esta sección corresponden a la evaluación por cuadro sobre test. [Verificación de E08-T04](../reports/e08_t04/verificacion.md)
+
 ## 5. Archivos de evidencia
 
 - `configs/evaluacion_e07.json`: configuración congelada y hash del checkpoint.

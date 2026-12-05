@@ -81,7 +81,16 @@ Cada integrante es responsable de dos etapas completas. Los revisores son parte 
 **Entregables:** `inference.py`, `tablature_generator.py`, `web_app.py`, clases de servicio/suavizado/tablatura/exportación, salida ASCII, eventos CSV/JSON y manual.
 **Aceptación:** WAV externo procesado sin JAMS; seis líneas en orden correcto; silencio distinguido de traste 0; la demo local permite cargar un WAV, consultar la tablatura y descargar los archivos de esa misma ejecución.
 
-**Ampliación de la demo:** el reproductor sigue la tablatura y un pentagrama temporal construido con los eventos de la misma transcripción. El [manual](manual_e08.md) describe su uso.
+El siguiente cuadro enlaza la evidencia técnica disponible para cada tarea de E08.
+
+| Tarea | Implementación y evidencia |
+|---|---|
+| E08-T01 | Inferencia por bloques con el checkpoint de E06. [Comando y salidas](../README.md#e08-t01--probar-la-inferencia-por-bloques) |
+| E08-T02 | Extracción de eventos y selección de una ventana de un cuadro con las 60 pistas de validación. [Resultados](../reports/e08_t02/validacion_suavizado.json) |
+| E08-T03 | Tablatura de seis cuerdas y exportaciones TXT, CSV y JSON. [Comando y formatos](../README.md#e08-t03--generar-tablatura-y-exportar) |
+| E08-T04 | Demo Estudio, reproductor de WAV, tablatura y pentagrama con desplazamiento continuo. Se comprobó la igualdad de las descargas web y CLI con dos WAV reales. [Manual](manual_e08.md) · [Verificación](../reports/e08_t04/verificacion.md) |
+
+El cierre académico requiere la revisión indicada en el Planner. La tabla registra los entregables y sus comprobaciones técnicas.
 
 ## 5. Dependencias críticas
 
@@ -91,7 +100,7 @@ Cada integrante es responsable de dos etapas completas. Los revisores son parte 
 - **E05** debe comprobar dimensiones y una prueba de aprendizaje pequeña antes del entrenamiento completo.
 - **E06** depende de la aceptación de E02–E05 para el entrenamiento completo.
 - **E07** requiere el modelo de E06 y los parámetros de suavizado de E08 congelados antes de evaluar el conjunto de prueba.
-- **E08** requiere E03–E06 estables para inferencia real; coordina con E07 la congelación de los parámetros de suavizado. La demo web de E08 consume la misma función de inferencia que la interfaz de línea de comandos; no crea un flujo distinto.
+- **E08** usa el procesamiento de E03–E04 y el modelo entrenado de E05–E06. El ajuste de suavizado se eligió en validación y se coordina con E07 para mantener congelados los parámetros antes de evaluar test. La demo web y la CLI consumen el mismo servicio de inferencia.
 
 Las etapas se solapan en el calendario, pero el solapamiento no elimina sus dependencias. Los prototipos pueden empezar con muestras validadas; la aceptación final requiere los insumos definidos en el Planner.
 

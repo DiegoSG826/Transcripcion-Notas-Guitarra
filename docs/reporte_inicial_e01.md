@@ -3,7 +3,7 @@
 **Proyecto:** Sistema inteligente para la transcripción de audio de guitarra mediante redes neuronales convolucionales y recurrentes  
 **Etapa y tarea:** E01-T03 - Redactar fundamentos y plan de trabajo  
 **Fecha:** 28 de octubre de 2026  
-**Estado:** entregable documental. No contiene resultados experimentales.
+**Estado:** entregable de planeación de E01. Para el desarrollo posterior, consulta el reporte LaTeX vigente en `docs/reporte_proyecto/main.tex`, la [evaluación de E07](evaluacion_e07.md) y el [manual de E08](manual_e08.md).
 
 ## 1. Introducción
 

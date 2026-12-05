@@ -81,7 +81,7 @@ el contrato, sin ampliar el intervalo por el soporte temporal del filtro CQT.
 
 ## Pérdida y métricas para E05–E07
 
-`supervision.py` aporta funciones utilizables con el futuro modelo:
+`supervision.py` aporta las funciones de supervisión usadas por el modelo:
 
 ```python
 from transcripcion_guitarra.supervision import (
@@ -112,8 +112,8 @@ lotes de diferentes tamaños. Si una cuerda no tiene soporte, su exactitud es
 la misma máscara. Los excluidos no son aciertos, errores ni verdaderos silencios.
 Se debe reportar cuántas posiciones se excluyeron al publicar resultados.
 
-Estas funciones y sus pruebas no equivalen a un entrenamiento del modelo. El
-entrenador y evaluador de las etapas posteriores todavía deben integrarlas.
+Los ensayos de E02 verifican la selección y los gradientes. Los resultados de
+la corrida de entrenamiento están en el [historial de E06](../reports/e06_entrenamiento/historial_e06.json).
 
 ## Reproducir la verificación
 
@@ -180,10 +180,10 @@ cambia sus fuentes; después se deben repetir la verificación, las pruebas y la
 generación de matrices derivadas. Los informes exploratorio e inicial se
 conservan como históricos y no son la fuente de entrenamiento de esta política.
 
-## Cierre y siguiente integración
+## Uso en entrenamiento y evaluación
 
-La política de tratamiento fue solicitada por el usuario. Las incidencias
-continúan registradas; no se documenta una revisión musical manual ni una
-aceptación de terceros que no haya ocurrido. El cierre académico de la etapa
-y la revisión del equipo se registran por separado. E03/E04 deben completar su
-validación de audio/CQT real y E05–E07 deben consumir las máscaras descritas.
+El proveedor de lotes de E06 propaga estas máscaras y `EntrenadorCRNN` las aplica
+al calcular la pérdida y los aciertos. E07 reutiliza la pérdida enmascarada y
+selecciona las posiciones válidas al acumular las matrices de confusión. Los
+informes de incidencias conservan el detalle de los intervalos excluidos.
+[Protocolo de prueba y resultados de E07](evaluacion_e07.md)
