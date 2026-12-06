@@ -88,7 +88,7 @@ El siguiente cuadro enlaza la evidencia técnica disponible para cada tarea de E
 | E08-T01 | Inferencia por bloques con el checkpoint de E06. [Comando y salidas](../README.md#e08-t01--probar-la-inferencia-por-bloques) |
 | E08-T02 | Extracción de eventos y selección de una ventana de un cuadro con las 60 pistas de validación. [Resultados](../reports/e08_t02/validacion_suavizado.json) |
 | E08-T03 | Tablatura de seis cuerdas y exportaciones TXT, CSV y JSON. [Comando y formatos](../README.md#e08-t03--generar-tablatura-y-exportar) |
-| E08-T04 | Demo Estudio, reproductor de WAV, tablatura y pentagrama con desplazamiento continuo. Se comprobó la igualdad de las descargas web y CLI con dos WAV reales. [Manual](manual_e08.md) · [Verificación](../reports/e08_t04/verificacion.md) |
+| E08-T04 | Demo Estudio con velocidad de reproducción ajustable, tablatura y pentagrama con desplazamiento continuo. Se comprobó la igualdad de las descargas web y CLI con dos WAV reales. [Manual](manual_e08.md) · [Verificación](../reports/e08_t04/verificacion.md) |
 
 El cierre académico requiere la revisión indicada en el Planner. La tabla registra los entregables y sus comprobaciones técnicas.
 

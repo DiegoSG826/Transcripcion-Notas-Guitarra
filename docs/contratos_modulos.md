@@ -13,7 +13,7 @@ El sistema procesa un archivo WAV de guitarra y produce estados por cuerda, even
 
 Dentro del alcance:
 
-- audio WAV mono y sus representaciones temporales/CQT;
+- entrada WAV mono o estéreo y representaciones temporales/CQT calculadas sobre una señal mono;
 - seis cuerdas de guitarra estándar;
 - clases de silencio y trastes 0 a 19;
 - modelo CNN/CRNN, eventos CSV/JSON y tablatura ASCII.
@@ -25,7 +25,7 @@ Fuera del alcance de esta versión: reconocimiento de nombres de acordes, MusicX
 
 ```mermaid
 flowchart LR
-    WAV[WAV mono] --> E03[E03: preprocesamiento]
+    WAV[WAV mono o estéreo] --> E03[E03: preprocesamiento]
     JAMS[JAMS GuitarSet] --> E02[E02: carga y etiquetas]
     E02 --> M[Manifiesto, eventos y particiones]
     E03 --> A[Audio y tiempos]
@@ -107,7 +107,7 @@ La fuente única, tratamiento de incidencias y comandos reproducibles están en 
 
 ### E03 - `preprocessing.py`
 
-**Entrada:** ruta WAV incluida y configuración de audio.
+**Entrada.** Ruta del WAV y configuración de audio. Para un WAV estéreo se promedian las muestras izquierda y derecha de cada instante.
 
 **Salida mínima:** `samples` mono en punto flotante, `sample_rate`, duración original, y la transformación aplicada. Si segmenta, cada segmento incluye `start_s`, `end_s` y su relación con el WAV original.
 
@@ -181,9 +181,11 @@ La inferencia no carga ni exige un JAMS. Silencio, traste 0, audio corto y final
 
 `GET /` muestra el formulario. `POST /transcribir` usa `ServicioInferencia.transcribir`, igual que `scripts/transcribir_wav.py`. Flask carga la configuración y el checkpoint en la primera transcripción válida y conserva el servicio para las siguientes solicitudes.
 
-**Entrada.** El formulario envía un único WAV en el campo `wav`. La solicitud admite hasta 64 MiB, incluido el contenido del formulario. La página informa si el WAV no es válido, si falta la configuración o el checkpoint o si falla la inferencia.
+**Entrada.** El formulario envía un único WAV mono o estéreo en el campo `wav`. La solicitud admite hasta 64 MiB, incluido el contenido del formulario. La página informa si el WAV no es válido, si falta la configuración o el checkpoint o si falla la inferencia.
 
 **Salida visible.** Jinja entrega la tablatura ASCII, los límites temporales de sus columnas, la tabla de eventos y los datos de descarga. El navegador usa las alturas MIDI y los límites de los eventos para dibujar el pentagrama con un eje en segundos. Ambos cursores siguen el tiempo del WAV original y desplazan su panel cuando rebasan el 60 % del ancho visible y queda contenido por recorrer.
+
+**Velocidad de reproducción.** El selector aplica 1×, 0,75× o 0,5× al audio del navegador. Ambos cursores leen el tiempo del mismo reproductor y los datos exportados conservan los tiempos del WAV original.
 
 **Descargas.** El navegador genera TXT, CSV y JSON con los contenidos serializados por `ExportadorResultados` en esa misma solicitud.
 

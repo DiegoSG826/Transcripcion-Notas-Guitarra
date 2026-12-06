@@ -1,5 +1,9 @@
 # Bitácora y revisión inicial
 
+## 6 de diciembre de 2026 · Velocidad de reproducción
+
+Se revisó la demo con el selector de velocidad. El audio, la tablatura y el pentagrama comparten la misma posición a 1×, 0,75× y 0,5×. La documentación de entrada precisa cómo se procesa un WAV estéreo. [Comprobaciones de E08-T04](../reports/e08_t04/verificacion.md#velocidad-de-reproducción)
+
 ## 4 de diciembre de 2026 · Verificación de E08-T04
 
 Se verificó la interfaz Estudio con el arpegio de Freesound de 3,258 s y una pista de GuitarSet de 22,324 s. La demo obtuvo 23 y 57 eventos respectivamente. Los archivos TXT, CSV y JSON coincidieron con las salidas de consola en ambos casos. En una vista de 390 px, ambos paneles siguieron el cursor durante la reproducción de GuitarSet. Las capturas y los comandos se documentan en la [verificación de E08-T04](../reports/e08_t04/verificacion.md).

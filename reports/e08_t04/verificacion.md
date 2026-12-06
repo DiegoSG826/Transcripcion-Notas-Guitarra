@@ -1,6 +1,6 @@
 # E08-T04 · Verificación de la transcripción local
 
-Las verificaciones del 3 y 4 de diciembre de 2026 usaron el checkpoint de E06 `mejor_crnn.keras` (SHA-256 `6e7f13c0362977123f3f25e4b7fd029ad7b97a11efbc85658387c6921757922f`) y las configuraciones de [inferencia](../../configs/inferencia_e08.json) y [suavizado](../../configs/suavizado_e08.json). Los dos WAV se procesaron directamente sin pasar anotaciones JAMS.
+Las verificaciones del 3, 4 y 6 de diciembre de 2026 usaron el checkpoint de E06 `mejor_crnn.keras` (SHA-256 `6e7f13c0362977123f3f25e4b7fd029ad7b97a11efbc85658387c6921757922f`) y las configuraciones de [inferencia](../../configs/inferencia_e08.json) y [suavizado](../../configs/suavizado_e08.json). Los dos WAV se procesaron directamente sin pasar anotaciones JAMS.
 
 ## Reproducir la demostración
 
@@ -63,8 +63,12 @@ El 4 de diciembre se repitió el recorrido en Edge con la revisión `0007e7a`. E
 - **Freesound en escritorio (1440 px).** La vista mostró 23 eventos. Se comprobaron el reproductor con forma de onda y los dos cursores pausados en 1,31 s. La tablatura usa columnas de duración variable y el pentagrama una escala en segundos, así que el mismo instante puede quedar en posiciones horizontales distintas.
 - **GuitarSet en vista móvil (390 px).** La vista mostró 57 eventos. Durante la reproducción, se registró la posición de ambos paneles en 45 cuadros de animación consecutivos y ambos avanzaron a medida que sonaba el WAV. Se pausó y se buscó el segundo 12 para comprobar la posición de los cursores con ambos paneles desplazados.
 
-![Diseño Estudio en escritorio con el WAV de Freesound pausado en 1,31 s](demo_web_estudio.png)
-
-![Diseño Estudio a 390 px con la pista de GuitarSet pausada en el segundo 12](demo_web_estudio_movil.png)
-
 La suite de `python -m unittest discover -s tests` aprobó las 87 pruebas en el entorno virtual del repositorio.
+
+## Velocidad de reproducción
+
+El 6 de diciembre se verificó el selector en Edge con la revisión `45d6ef7`. En GuitarSet, ambos cursores siguieron la posición del reproductor al alternar entre 1×, 0,75× y 0,5× durante la escucha. Al pausar y buscar el segundo 12 a 0,5×, ambas vistas se actualizaron a ese instante. El JSON descargado conservó los tiempos generados por la transcripción.
+
+![Diseño Estudio en escritorio con el WAV de Freesound pausado en 1,31 s y el selector en 0,75×](demo_web_estudio.png)
+
+![Diseño Estudio a 390 px con GuitarSet en el segundo 12 y el selector en 0,5×](demo_web_estudio_movil.png)

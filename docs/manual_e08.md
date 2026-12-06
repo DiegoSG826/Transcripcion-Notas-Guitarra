@@ -10,7 +10,7 @@ Usa Python 3.12 y sigue la [preparación de la demo local](../README.md#ejecutar
 - [Configuración de suavizado](../configs/suavizado_e08.json), con la ventana de un frame elegida en validación.
 - [Checkpoint CRNN de E06](../reports/e06_entrenamiento/mejor_crnn.keras).
 
-Prepara una grabación WAV de guitarra en afinación estándar. El servicio remuestrea el audio a 22 050 Hz, convierte a mono y forma bloques solapados de dos segundos. Puedes seleccionar el WAV completo.
+Prepara una grabación WAV completa de guitarra en afinación estándar. Puedes cargarla en mono o estéreo. Para la inferencia, el servicio promedia los dos canales de un WAV estéreo, remuestrea la señal a 22 050 Hz y forma bloques solapados de dos segundos. El reproductor del navegador usa el WAV original.
 
 ## Demostración en el navegador
 
