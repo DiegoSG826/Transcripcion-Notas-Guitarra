@@ -35,7 +35,7 @@ Inicia el servidor Flask desde la misma carpeta.
 
 1. Deja abierta la terminal y entra en [http://127.0.0.1:5000/](http://127.0.0.1:5000/).
 2. Pulsa **Seleccionar WAV**, elige una grabación de guitarra y pulsa **Transcribir**. La demo usa el [modelo CRNN incluido en el repositorio](reports/e06_entrenamiento/mejor_crnn.keras).
-3. Pulsa **Reproducir** para seguir el audio con el cursor ámbar. En las vistas que tienen contenido fuera de pantalla, la tablatura y el pentagrama se desplazan a medida que avanza el cursor. Puedes revisar los eventos detectados y descargar la tablatura en TXT o los eventos en CSV y JSON.
+3. Pulsa **Reproducir** para seguir el audio con el cursor ámbar. El selector **1×**, junto al botón, permite bajar la velocidad a **0,75×** o **0,5×**. La tablatura y el pentagrama siguen la posición del audio a la velocidad elegida. Puedes revisar los eventos detectados y descargar la tablatura en TXT o los eventos en CSV y JSON.
 4. Pulsa `Ctrl+C` en la terminal para detener el servidor.
 
 Para obtener los mismos archivos desde la terminal, reemplaza `ruta/al/audio.wav` con la ruta a tu grabación.

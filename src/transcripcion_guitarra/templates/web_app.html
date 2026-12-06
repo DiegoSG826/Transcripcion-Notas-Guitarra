@@ -35,6 +35,12 @@
           <div class="controles-audio" id="controles-audio" role="group" aria-label="Reproductor del WAV seleccionado" hidden>
             <button id="reproducir-audio" class="boton-reproduccion" type="button" aria-label="Reproducir"
                     aria-controls="reproductor" disabled></button>
+            <select id="velocidad-audio" class="velocidad-audio" aria-label="Velocidad de reproducción"
+                    title="Velocidad de reproducción" disabled>
+              <option value="1">1×</option>
+              <option value="0.75">0,75×</option>
+              <option value="0.5">0,5×</option>
+            </select>
             <div class="avance-audio">
               <div class="onda-audio" id="onda-audio" aria-hidden="true" hidden></div>
               <input id="progreso-audio" class="progreso-audio" type="range" min="0" max="0" step="any" value="0"

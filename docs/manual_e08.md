@@ -21,10 +21,10 @@ Inicia el servidor Flask y deja abierta la terminal mientras usas la demo.
 ```
 
 1. Abre [la demo local](http://127.0.0.1:5000/) y pulsa **Seleccionar WAV**. La página acepta un archivo por carga y limita la solicitud a 64 MiB.
-2. Usa el botón circular de la franja de audio para reproducir o pausar. La forma de onda representa la amplitud del WAV y puedes pulsar o arrastrar el control ámbar para ir a otro punto. El icono de altavoz abre el control de volumen.
+2. Usa el botón circular de la franja de audio para reproducir o pausar. El selector **1×** permite elegir la velocidad original, **0,75×** o **0,5×**, incluso durante la reproducción. La forma de onda representa la amplitud del WAV y puedes pulsar o arrastrar el control ámbar para ir a otro punto. El icono de altavoz abre el control de volumen.
 3. Pulsa **Transcribir** y revisa la tablatura, el pentagrama que aparece debajo y la tabla de eventos. La primera transcripción incluye la lectura del modelo.
 4. Pulsa **Reproducir**. Una línea ámbar sigue la posición del audio en ambas vistas. Cuando llega aproximadamente al 60 % del ancho de un panel desplazable, ese panel avanza al ritmo del cursor hasta su límite. Las notas activas se resaltan en el pentagrama. Al pausar, ambas líneas se detienen. Si adelantas o retrocedes, ambas se mueven al punto elegido.
-5. Junto a la tabla de eventos, pulsa **TXT**, **CSV** o **JSON** para descargar los archivos de la transcripción que estás viendo.
+5. Junto a la tabla de eventos, pulsa **TXT**, **CSV** o **JSON** para descargar los archivos de la transcripción que estás viendo. Los tiempos de los eventos corresponden al WAV original a cualquier velocidad de escucha.
 
 Si aparece un error de lectura, selecciona un WAV válido con al menos una muestra. Si falta el modelo o una configuración, comprueba las tres rutas indicadas en la preparación. Detén el servidor con `Ctrl+C`.
 
