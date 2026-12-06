@@ -14,7 +14,7 @@
 
 ## Descripción
 
-El proyecto busca procesar una grabación WAV de guitarra, estimar notas a lo largo del tiempo y producir una tablatura ASCII básica. La propuesta técnica emplea el conjunto GuitarSet, preprocesamiento de audio, una representación CQT y un modelo CNN/CRNN. El código se organiza con programación orientada a objetos, separando entidades de dominio, servicios de aplicación, infraestructura y presentación.
+El sistema procesa grabaciones WAV de guitarra y estima el traste activo por cuerda a lo largo del audio. Usa una representación CQT y una red convolucional recurrente (CRNN) entrenada con GuitarSet. El código separa las entidades de dominio, el procesamiento de audio, el modelo y las interfaces de usuario.
 
 El sistema procesa WAV de guitarra y produce tablatura ASCII y eventos exportables a CSV/JSON. La demo web local muestra la tablatura y un pentagrama sincronizados con la reproducción del audio.
 
@@ -34,8 +34,8 @@ Inicia el servidor Flask desde la misma carpeta.
 ```
 
 1. Deja abierta la terminal y entra en [http://127.0.0.1:5000/](http://127.0.0.1:5000/).
-2. Pulsa **Seleccionar WAV**, elige una grabación de guitarra y pulsa **Transcribir**. La demo usa el [modelo CRNN incluido en el repositorio](reports/e06_entrenamiento/mejor_crnn.keras).
-3. Pulsa **Reproducir** para seguir el audio con el cursor ámbar. La tablatura y el pentagrama se desplazan de forma continua durante la reproducción. Puedes revisar los eventos detectados y descargar la tablatura en TXT o los eventos en CSV y JSON.
+2. Pulsa **Seleccionar WAV**, elige una grabación de guitarra en mono o estéreo y pulsa **Transcribir**. La demo usa el [modelo CRNN incluido en el repositorio](reports/e06_entrenamiento/mejor_crnn.keras).
+3. Pulsa **Reproducir** para seguir el audio con el cursor ámbar. El selector **1×**, junto al botón, permite bajar la velocidad a **0,75×** o **0,5×**. La tablatura y el pentagrama siguen la posición del audio a la velocidad elegida. Puedes revisar los eventos detectados y descargar la tablatura en TXT o los eventos en CSV y JSON.
 4. Pulsa `Ctrl+C` en la terminal para detener el servidor.
 
 Para obtener los mismos archivos desde la terminal, reemplaza `ruta/al/audio.wav` con la ruta a tu grabación.
@@ -77,7 +77,7 @@ Cada integrante es responsable de dos etapas. Los revisores y las fechas por tar
 
 El tratamiento de incidencias de E02 usa la política de [enmascaramiento por cuerda](docs/politica_etiquetas_e02.md), configurada en [`configs/etiquetas.json`](configs/etiquetas.json). Se conservan 360 pistas y 62 476 eventos; los 74 intervalos MIDI ambiguos de 55 pistas se excluyen de la supervisión solo en su cuerda. Las 3311 advertencias mantienen su etiqueta y las particiones siguen en 240/60/60. Los datos originales y los informes históricos se conservan.
 
-[`CatalogoEtiquetas`](src/transcripcion_guitarra/label_policy.py) comprueba la cobertura de las incidencias y selecciona los eventos completos. La alineación y los lotes transportan máscaras temporales y por cuerda. [`supervision.py`](src/transcripcion_guitarra/supervision.py) aporta pérdida TensorFlow y contadores de métricas que excluyen esas posiciones; su integración en el futuro entrenador/evaluador sigue siendo parte de E05–E07.
+[`CatalogoEtiquetas`](src/transcripcion_guitarra/label_policy.py) comprueba la cobertura de las incidencias y selecciona los eventos completos. La alineación y los lotes transportan máscaras temporales y por cuerda. El [entrenador de la CRNN](src/transcripcion_guitarra/train.py) y la [evaluación de prueba](scripts/evaluar_crnn_test.py) excluyen esas posiciones al calcular pérdidas y métricas.
 
 Para reproducir la verificación de las 360 pistas sobre tiempos del manifiesto:
 
@@ -96,7 +96,11 @@ reports/auditoria_datos_20261026T055130_817529Z.json
 
 También se verificó la instalación de `requirements.txt`, `pip check` no detectó requisitos incumplidos y las nueve bibliotecas principales pudieron importarse correctamente. El detalle de estas pruebas está en [`docs/validacion_paquete.md`](docs/validacion_paquete.md).
 
-La auditoría comprueba el inventario y los aspectos estructurales implementados por el script; no certifica que las anotaciones sean musicalmente correctas ni que estén alineadas temporalmente con el audio. El modelo entrenado, sus métricas, la inferencia completa y la tablatura generada no deben declararse terminados hasta contar con evidencias de ejecución.
+El [historial de E06](reports/e06_entrenamiento/historial_e06.json) registra 15 épocas y selecciona el checkpoint de la época 12 por menor pérdida en validación. En las 60 pistas de prueba, E07 obtuvo 73,59 % de exactitud micro y 36,74 % de macro-F1 medio por cuerda para clases activas. El [informe de E07](docs/evaluacion_e07.md) documenta el protocolo, el entorno y los errores observados.
+
+E08 implementa la inferencia por bloques, la extracción de eventos, la tablatura y la demo web local. La [verificación de E08-T04](reports/e08_t04/verificacion.md) registra la igualdad de las exportaciones web y CLI para dos WAV reales y la comprobación del seguimiento durante la reproducción. El cierre académico se rige por los criterios del Planner y la revisión asignada.
+
+El reporte LaTeX vigente está en `docs/reporte_proyecto/main.tex`. Para recompilarlo con Tectonic, ejecuta `tectonic main.tex` desde `docs/reporte_proyecto/`. La copia local del PDF se guarda en `output/pdf/reporte_proyecto_redes_neuronales_actualizado.pdf` y el paquete con fuentes y figuras en `output/ReporteProyecto_RedesNeuronales_actualizado.zip`. El borrador de `docs/reporte_latex/` y el entregable inicial de E01 documentan el planteamiento del proyecto.
 
 ## 1. Requisitos
 
@@ -169,13 +173,13 @@ Fuentes oficiales:
 - Audio mono de micrófono: [audio_mono-mic.zip](https://zenodo.org/records/3371780/files/audio_mono-mic.zip?download=1)
 - Registro del conjunto de datos: [Zenodo — GuitarSet](https://doi.org/10.5281/zenodo.3371780)
 
-Desde la raíz del repositorio, ejecuta el script de preparación si está incorporado:
+Ejecuta el script de preparación desde la raíz del repositorio.
 
 ```bat
 python scripts\preparar_datos.py
 ```
 
-El script está diseñado para descargar los ZIP, verificar sus sumas MD5 y extraer los archivos esperados. Si todavía no se ha incorporado al repositorio, descarga y extrae manualmente los archivos:
+El script descarga los ZIP, verifica sus sumas MD5 y extrae sus contenidos. Si prefieres preparar el conjunto manualmente, coloca los archivos en estas rutas.
 
 ```text
 data/
@@ -229,10 +233,10 @@ Transcripcion-Notas-Guitarra/
 │   ├── planificacion.md       # Calendario vigente de cinco semanas
 │   ├── validacion_paquete.md  # Evidencias de validación del entorno
 │   └── ...
-├── models/                   # Modelos y checkpoints
+├── models/                   # Destino local de nuevos checkpoints
 ├── notebooks/                # Exploración y alternativa Colab
 ├── outputs/                  # Notas y tablaturas
-├── reports/                  # Auditorías, métricas y figuras
+├── reports/                  # Auditorías, métricas, checkpoint de E06 y figuras
 ├── scripts/
 │   ├── auditar_datos.py
 │   └── preparar_datos.py
@@ -244,7 +248,7 @@ Transcripcion-Notas-Guitarra/
 └── requirements.txt
 ```
 
-La estructura describe la organización prevista; algunos módulos se incorporarán conforme avancen las etapas.
+Las carpetas destinadas a datos descargados, resultados locales y nuevos modelos se crean conforme se ejecutan los comandos.
 
 ## 7. Flujo de trabajo
 
@@ -303,6 +307,10 @@ El comando consume los eventos de E08-T02 y guarda `tablatura.txt`, `eventos.csv
 
 Las seis líneas se imprimen de aguda a grave (`e`, `B`, `G`, `D`, `A`, `E`). El número marca el traste al inicio de una nota, incluido `0` para una cuerda al aire. `~~` indica que la nota sigue sonando y `--` marca una cuerda sin nota activa. Hay una columna por intervalo entre cambios de notas, de modo que se alinean los ataques simultáneos. Las columnas pueden representar intervalos de distinta duración. Los tiempos exactos en segundos del WAV y la nota MIDI se conservan en CSV y JSON.
 
+### E08-T04 · Probar la transcripción integrada
+
+Ejecuta la [demo web local](#ejecutar-la-demo-web-local) y sigue la [comprobación con Freesound y GuitarSet](reports/e08_t04/verificacion.md) para comparar las descargas con las de `scripts/transcribir_wav.py`. Ambas interfaces usan el mismo servicio de inferencia y exportador. La demo usa el estilo Estudio e incluye un reproductor con forma de onda, una tablatura y un pentagrama temporal sincronizados con el WAV.
+
 ## 8. Git y archivos que no deben subirse
 
 No se recomienda versionar el entorno virtual, ZIP, audio original, datos procesados voluminosos ni checkpoints grandes. Comprueba que `.gitignore` excluya al menos:
@@ -315,7 +323,7 @@ data/processed/
 models/
 ```
 
-Revisa los informes JSON antes de publicarlos, porque pueden contener rutas locales. Los scripts, `requirements.txt`, README y documentación deben mantenerse en el repositorio.
+Revisa los informes JSON antes de publicarlos, porque pueden contener rutas locales. Los scripts, `requirements.txt`, los archivos Markdown y las capturas de verificación se versionan junto al código. Las carpetas LaTeX y los archivos de entrega de `output/` se manejan localmente según `.gitignore`.
 
 ## 9. Criterio para declarar una etapa terminada
 

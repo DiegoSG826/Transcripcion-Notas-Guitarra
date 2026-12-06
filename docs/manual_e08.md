@@ -10,7 +10,7 @@ Usa Python 3.12 y sigue la [preparación de la demo local](../README.md#ejecutar
 - [Configuración de suavizado](../configs/suavizado_e08.json), con la ventana de un frame elegida en validación.
 - [Checkpoint CRNN de E06](../reports/e06_entrenamiento/mejor_crnn.keras).
 
-Prepara una grabación WAV de guitarra en afinación estándar. El servicio remuestrea el audio a 22 050 Hz, convierte a mono y trabaja con bloques solapados de dos segundos. Para transcribir basta el WAV.
+Prepara una grabación WAV completa de guitarra en afinación estándar. Puedes cargarla en mono o estéreo. Para la inferencia, el servicio promedia los dos canales de un WAV estéreo, remuestrea la señal a 22 050 Hz y forma bloques solapados de dos segundos. El reproductor del navegador usa el WAV original.
 
 ## Demostración en el navegador
 
@@ -21,10 +21,10 @@ Inicia el servidor Flask y deja abierta la terminal mientras usas la demo.
 ```
 
 1. Abre [la demo local](http://127.0.0.1:5000/) y pulsa **Seleccionar WAV**. La página acepta un archivo por carga y limita la solicitud a 64 MiB.
-2. Usa el botón circular de la franja de audio para reproducir o pausar. La onda muestra la intensidad del WAV y la barra ámbar permite saltar a otro punto de la grabación. El icono de altavoz abre el control de volumen.
+2. Usa el botón circular de la franja de audio para reproducir o pausar. El selector **1×** permite elegir la velocidad original, **0,75×** o **0,5×**, incluso durante la reproducción. La forma de onda representa la amplitud del WAV y puedes pulsar o arrastrar el control ámbar para ir a otro punto. El icono de altavoz abre el control de volumen.
 3. Pulsa **Transcribir** y revisa la tablatura, el pentagrama que aparece debajo y la tabla de eventos. La primera transcripción incluye la lectura del modelo.
-4. Pulsa **Reproducir**. Una línea ámbar sigue la posición del audio en ambas vistas. Cuando la línea supera el centro del panel, la vista se desplaza de forma continua a su ritmo. Las notas activas se resaltan en el pentagrama. Al pausar, ambas líneas se detienen. Si adelantas o retrocedes, ambas se mueven al punto elegido.
-5. Junto a la tabla de eventos, pulsa **TXT**, **CSV** o **JSON** para descargar los archivos de la transcripción que estás viendo.
+4. Pulsa **Reproducir**. Una línea ámbar sigue la posición del audio en ambas vistas. Cuando llega aproximadamente al 60 % del ancho de un panel desplazable, ese panel avanza al ritmo del cursor hasta su límite. Las notas activas se resaltan en el pentagrama. Al pausar, ambas líneas se detienen. Si adelantas o retrocedes, ambas se mueven al punto elegido.
+5. Junto a la tabla de eventos, pulsa **TXT**, **CSV** o **JSON** para descargar los archivos de la transcripción que estás viendo. Los tiempos de los eventos corresponden al WAV original a cualquier velocidad de escucha.
 
 Si aparece un error de lectura, selecciona un WAV válido con al menos una muestra. Si falta el modelo o una configuración, comprueba las tres rutas indicadas en la preparación. Detén el servidor con `Ctrl+C`.
 

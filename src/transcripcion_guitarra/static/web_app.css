@@ -127,7 +127,7 @@ input[type=file] {
 .boton:hover { background: var(--bg-hover); }
 .boton:focus-visible, input:focus-visible + .selector, a:focus-visible,
 .visor-tablatura:focus-visible, .visor-pentagrama:focus-visible,
-.controles-audio :is(button, input, summary):focus-visible {
+.controles-audio :is(button, input, select, summary):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
@@ -160,7 +160,7 @@ input[type=file] {
 
 .controles-audio {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -192,6 +192,20 @@ input[type=file] {
   clip-path: none;
   transform: none;
 }
+
+.velocidad-audio {
+  min-height: 36px;
+  padding-inline: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--primary);
+  font: 500 0.875rem var(--font-mono);
+  cursor: pointer;
+}
+
+.velocidad-audio:hover:not(:disabled) { background: var(--bg-hover); }
+.velocidad-audio:disabled { opacity: 0.55; cursor: default; }
 
 .avance-audio { display: grid; }
 .onda-audio { display: flex; align-items: center; gap: 2px; height: 18px; }

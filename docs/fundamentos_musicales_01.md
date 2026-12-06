@@ -144,9 +144,11 @@ Después se seleccionan estados, se suavizan con cuidado y se agrupan en eventos
 Una secuencia estable en el mismo traste no revela por sí sola si hubo una nueva
 pulsación: se necesita detectar ataques o declarar esa limitación.
 
-Para vectores internos propondremos orden grave→aguda, cuerdas [6, 5, 4, 3, 2, 1].
-Al imprimir la tablatura se invierte a [1, 2, 3, 4, 5, 6]. El orden de las anotaciones
-se verificará en los archivos antes de implementar esta correspondencia.
+Los vectores internos usan el orden de grave a aguda, cuerdas [6, 5, 4, 3, 2, 1].
+La tablatura se imprime de aguda a grave, cuerdas [1, 2, 3, 4, 5, 6]. La demo
+también dibuja cada altura MIDI en un pentagrama con eje en segundos. La cabeza
+de nota marca el inicio del evento y el trazo horizontal su duración estimada.
+[Convenciones de la tablatura y del pentagrama](manual_e08.md#interpretar-las-salidas)
 
 ## 10. Comprobación de comprensión
 

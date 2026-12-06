@@ -5,6 +5,7 @@ const estado = document.querySelector("#estado");
 const reproductor = document.querySelector("#reproductor");
 const controlesAudio = document.querySelector("#controles-audio");
 const botonAudio = document.querySelector("#reproducir-audio");
+const velocidadAudio = document.querySelector("#velocidad-audio");
 const ondaAudio = document.querySelector("#onda-audio");
 const progresoAudio = document.querySelector("#progreso-audio");
 const tiempoAudio = document.querySelector("#tiempo-audio");
@@ -187,6 +188,7 @@ entrada.addEventListener("change", () => {
   urlAudio = archivo ? URL.createObjectURL(archivo) : undefined;
   controlesAudio.hidden = !archivo;
   botonAudio.disabled = true;
+  velocidadAudio.disabled = true;
   progresoAudio.disabled = true;
   progresoAudio.max = 0;
   ajustesVolumen.open = false;
@@ -215,6 +217,7 @@ reproductor.addEventListener("loadedmetadata", () => {
     progresoAudio.max = reproductor.duration;
     progresoAudio.disabled = false;
     botonAudio.disabled = false;
+    velocidadAudio.disabled = false;
     actualizarProgresoAudio();
   }
 });
@@ -238,6 +241,12 @@ botonAudio.addEventListener("click", async () => {
   } catch (error) {
     if (error.name !== "AbortError") errorReproduccion.hidden = false;
   }
+});
+
+velocidadAudio.addEventListener("change", () => {
+  const velocidad = Number(velocidadAudio.value);
+  reproductor.defaultPlaybackRate = velocidad;
+  reproductor.playbackRate = velocidad;
 });
 
 progresoAudio.addEventListener("input", () => {

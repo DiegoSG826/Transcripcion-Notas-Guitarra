@@ -3,7 +3,7 @@
 **Tarea:** E01-T02 - Definir alcance, flujo e interfaces de módulos  
 **Versión del contrato:** 1.2
 **Fecha:** 17 de noviembre de 2026
-**Estado:** acordado para desarrollo. Los módulos de E02-E08 deben implementarlo y comprobarlo con datos reales antes de declararse terminados.
+**Estado de implementación:** el flujo integrado de E08 se verificó con dos WAV reales. [Evidencia de E08-T04](../reports/e08_t04/verificacion.md)
 
 La implementación se organiza con programación orientada a objetos. Las entidades, servicios y adaptadores se describen en [arquitectura_poo.md](arquitectura_poo.md); los contratos de esta página indican qué información intercambian sus clases.
 
@@ -13,7 +13,7 @@ El sistema procesa un archivo WAV de guitarra y produce estados por cuerda, even
 
 Dentro del alcance:
 
-- audio WAV mono y sus representaciones temporales/CQT;
+- entrada WAV mono o estéreo y representaciones temporales/CQT calculadas sobre una señal mono;
 - seis cuerdas de guitarra estándar;
 - clases de silencio y trastes 0 a 19;
 - modelo CNN/CRNN, eventos CSV/JSON y tablatura ASCII.
@@ -25,7 +25,7 @@ Fuera del alcance de esta versión: reconocimiento de nombres de acordes, MusicX
 
 ```mermaid
 flowchart LR
-    WAV[WAV mono] --> E03[E03: preprocesamiento]
+    WAV[WAV mono o estéreo] --> E03[E03: preprocesamiento]
     JAMS[JAMS GuitarSet] --> E02[E02: carga y etiquetas]
     E02 --> M[Manifiesto, eventos y particiones]
     E03 --> A[Audio y tiempos]
@@ -107,7 +107,7 @@ La fuente única, tratamiento de incidencias y comandos reproducibles están en 
 
 ### E03 - `preprocessing.py`
 
-**Entrada:** ruta WAV incluida y configuración de audio.
+**Entrada.** Ruta del WAV y configuración de audio. Para un WAV estéreo se promedian las muestras izquierda y derecha de cada instante.
 
 **Salida mínima:** `samples` mono en punto flotante, `sample_rate`, duración original, y la transformación aplicada. Si segmenta, cada segmento incluye `start_s`, `end_s` y su relación con el WAV original.
 
@@ -155,13 +155,13 @@ La entrada recomendada es `CatalogoEtiquetas.alinear_pista`, que incluye los eve
 
 **Diseño POO:** `Entrenador` coordina el caso de uso, `ExperimentTracker` registra evidencias y `CheckpointRepository` persiste los estados del modelo.
 
-### E07 - `evaluate.py`
+### E07 - `scripts/evaluar_crnn_test.py`
 
 **Entrada:** checkpoint y configuración congelados, lote de prueba, `valid_mask` y `label_valid_mask`.
 
 **Salida:** métricas por cuerda/clase, matrices de confusión y resultados con la ruta del archivo fuente. Selecciona con la misma `supervision_mask` que la pérdida; excluye relleno, ambigüedades y conflictos, y reporta su cantidad y el soporte de clases activas además de accuracy global. Los contadores de `supervision.contar_aciertos_enmascarados` se acumulan entre lotes; una cuerda sin soporte no tiene exactitud definida.
 
-**Diseño POO:** `Evaluador` calcula resultados, `MetricasPorCuerda` los agrupa y `ReporteEvaluacion` los exporta.
+La implementación acumula las matrices y calcula las métricas en el script, que reutiliza `entropia_cruzada_enmascarada` para la pérdida y guarda un informe JSON. [Protocolo de evaluación](evaluacion_e07.md)
 
 ### E08 - `inference.py` y `tablature_generator.py`
 
@@ -179,15 +179,17 @@ La inferencia no carga ni exige un JAMS. Silencio, traste 0, audio corto y final
 
 ### Demo web local - `web_app.py` (integración de E08)
 
-La aplicación web no implementa una segunda ruta de transcripción: llama a la misma función pública de E08 que usa la interfaz de línea de comandos, con un WAV y una configuración/checkpoint ya seleccionados.
+`GET /` muestra el formulario. `POST /transcribir` usa `ServicioInferencia.transcribir`, igual que `scripts/transcribir_wav.py`. Flask carga la configuración y el checkpoint en la primera transcripción válida y conserva el servicio para las siguientes solicitudes.
 
-**Entrada:** una solicitud local con un único archivo WAV. Si el archivo no puede leerse, falta el checkpoint o falla la inferencia, la página informa un error claro y no ofrece resultados incompletos como correctos.
+**Entrada.** El formulario envía un único WAV mono o estéreo en el campo `wav`. La solicitud admite hasta 64 MiB, incluido el contenido del formulario. La página informa si el WAV no es válido, si falta la configuración o el checkpoint o si falla la inferencia.
 
-**Salida visible:** tablatura ASCII, pentagrama y tabla de eventos de la solicitud actual. La tablatura sigue sus límites de columna. El pentagrama usa la altura MIDI y los límites de cada evento, con un eje horizontal en segundos. Ambos consultan la posición del mismo reproductor al reproducir, pausar o buscar un instante.
+**Salida visible.** Jinja entrega la tablatura ASCII, los límites temporales de sus columnas, la tabla de eventos y los datos de descarga. El navegador usa las alturas MIDI y los límites de los eventos para dibujar el pentagrama con un eje en segundos. Ambos cursores siguen el tiempo del WAV original y desplazan su panel cuando rebasan el 60 % del ancho visible y queda contenido por recorrer.
 
-**Descargas:** archivos de tablatura de texto, eventos CSV y eventos JSON producidos por E08. Cada descarga conserva la misma ejecución mostrada en pantalla.
+**Velocidad de reproducción.** El selector aplica 1×, 0,75× o 0,5× al audio del navegador. Ambos cursores leen el tiempo del mismo reproductor y los datos exportados conservan los tiempos del WAV original.
 
-**Límites de operación:** se ejecuta solamente en `localhost`; no requiere cuentas ni JAMS, no guarda historial de usuarios y procesa una carga por solicitud. Los archivos temporales se separan de los resultados finales y no se versionan.
+**Descargas.** El navegador genera TXT, CSV y JSON con los contenidos serializados por `ExportadorResultados` en esa misma solicitud.
+
+**Ejecución local.** El comando del manual inicia Flask en `127.0.0.1:5000`. Flask guarda el WAV en un directorio temporal durante el procesamiento de la solicitud. El reproductor usa el archivo seleccionado en el navegador. [Manual de E08](manual_e08.md)
 
 ## 5. Casos de aceptación para la integración
 
